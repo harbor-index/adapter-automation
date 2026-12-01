@@ -1,0 +1,100 @@
+[
+  {
+    "adapter_name": "evoeval-autoadapter-v2",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "difficult",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_difficult, data release v0.1.0. EvoEval makes one greedy model call per problem (codegen/generate.py) and scores the reply with tool/sanitize.py and evoeval/evaluate.py (pass@1)."
+      },
+      {
+        "split": "creative",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_creative: same data format and scorer as Difficult; not converted by this adapter (its scope is EvoEval_difficult)."
+      },
+      {
+        "split": "subtle",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_subtle: same data format and scorer as Difficult; not converted by this adapter (its scope is EvoEval_difficult)."
+      },
+      {
+        "split": "combine",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_combine: same data format and scorer as Difficult; not converted by this adapter (its scope is EvoEval_difficult)."
+      },
+      {
+        "split": "tool_use",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_tool_use: same data format and scorer as Difficult; not converted by this adapter (its scope is EvoEval_difficult)."
+      },
+      {
+        "split": "verbose",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_verbose: same data format and scorer as Difficult; not converted by this adapter (its scope is EvoEval_difficult)."
+      },
+      {
+        "split": "concise",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_concise: same data format and scorer as Difficult; not converted by this adapter (its scope is EvoEval_difficult)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "difficult",
+        "adapted_benchmark_size": 100,
+        "parity_benchmark_size": 100,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 100,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "codex@0.172.0+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$5",
+        "notes": "Parity on all 100 tasks, 3 runs per side: original 55.00 ± 1.00, Harbor 55.33 ± 0.88 (pass@1 %, mean ± sample SEM). parity_costs is an estimate: all parity-related codex trials used 65.3M input tokens (62.4M cached) and 4.5M output tokens; the gateway publishes no price list, so the estimate uses DeepSeek's public API prices for deepseek-chat (cache miss 0.28, cache hit 0.028, output 0.42 USD per 1M tokens), about $4.4. Scoring uses tests/isolated_evaluate.py (README, Notes & Caveats)."
+      }
+    ]
+  }
+]
