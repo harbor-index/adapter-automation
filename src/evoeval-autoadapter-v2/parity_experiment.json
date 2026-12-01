@@ -9,9 +9,15 @@
     "number_of_runs": 3,
     "notes": "Agent: Harbor's codex agent, codex@0.172.0, on both sides; model deepseek-v4.1-flash through an OpenAI-compatible gateway (requested as openai/deepseek-v4.1-flash, served as deepseek-v4-1-flash-261017). Scope: all 100 EvoEval_difficult tasks, 3 runs per side (run 1 alone, runs 2 and 3 at the same time), 2026-12-01, Harbor 0.27.0, Daytona. Original side: fork https://github.com/MrLYG/evoeval branch harbor-parity-v2 (commit 5e8d047): EvoEval's loader (get_evo_eval, release v0.1.0) and its API-model prompt from codegen/model.py with one added line (where to save the answer), codex in the same pinned python:3.9-slim-bookworm sandbox with no network except the model endpoint, then EvoEval's tool/sanitize.py --eof and evoeval.evaluate in EvoEval's image evoeval/evoeval@sha256:47479ef7 (harbor/isolated_evaluate.py, --parallel 2 on 4 CPUs). Harbor side: the same scripts in a separate verifier container per task (--parallel 1). Both sides use tests/isolated_evaluate.py: evoeval.evaluate with the tested code isolated from the expected outputs and floats compared only with the same number of values (README, Notes & Caveats). Sanity check (10 tasks, both sides): no trial at the 1800 s agent limit and no missing answer. Final runs (Harbor / original, runs 1-3): agent timeouts 1,0,0 / 1,0,0; codex exits after 'max_output_tokens' 2,2,3 / 2,1,1 (scored with the answer file if any, as Harbor does); no infrastructure errors. Agents tried web searches in 10-13 trials per run (all failed: no network); 4 trials (Harbor run 1: 1, original run 1: 3) asked other models through the model endpoint, all scored 0. Per task, 15 tasks differ in pass count between the sides (7 higher on Harbor, 8 on the original); no task passes 3-0 on one side only.",
     "original_parity_repo": "https://github.com/MrLYG/evoeval/tree/harbor-parity-v2",
-    "adapter_pr": [],
-    "dataset_pr": [],
-    "parity_pr": [],
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapter-automation/pull/20"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/331"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/1"
+    ],
     "metrics": [
       {
         "benchmark_name": "EvoEval_difficult",
