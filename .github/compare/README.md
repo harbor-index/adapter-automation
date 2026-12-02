@@ -45,13 +45,25 @@ request gets only the run link.
    runs on Hugging Face (harborframework/parity-experiments); a list in the human README.
    If there is no list, `build_pairs.py` draws the same number of paired problems with
    random seed 0. `build_pairs.py` checks Claude's files and builds `compare/auto/` and
-   `compare/human/`. Anthropic key only.
+   `compare/human/`. `fetch_sources.py` then fetches, for the judge, the original
+   benchmark repository (default branch, files of at most 1 MB), the auto adapter folder
+   of the pull request and the human adapter folder into `sources/`. Anthropic key only.
 3. `run`: 10 jobs, 2 sides x 5 agent runs, on Daytona, at most 3 at a time. No oracle run:
    both datasets passed the oracle when they were published.
    Daytona and model keys only.
 4. `report`: `stats.py` computes the scores (drop the highest and lowest run, mean ± SEM
    of the rest), Claude judges match / no match and the cause, `report.py` writes
    REPORT.md, and `sheet.py` writes the row in the sheet.
+
+   An adapter only converts the original benchmark into Harbor's form, so where the two
+   sides grade a problem differently, Claude checks the original (`sources/`) for which
+   side keeps it. A problem is explained when the human task departs from the original,
+   or when the auto adapter fixes or excludes a defect of the original and its README
+   states the fix with a source (Harbor's adapter guide, Step 3). Claude can write
+   `match` when the gap comes from explained problems; `stats.py` then computes the
+   ranges again without them, from the numbers it saved before Claude ran, and
+   `report.py` keeps the match only if these ranges overlap. The causes of a no match
+   are `infra`, `auto adapter`, `human adapter` and `unclear`.
 
 ## Files
 
@@ -60,9 +72,10 @@ request gets only the run link.
 | `prepare.md` | prepare | Instructions for Claude: human adapter, datasets, parity set, pairs |
 | `fetch.sh` | prepare | The only command Claude can run: fetch one dataset folder, or list the human parity runs on Hugging Face |
 | `build_pairs.py` | prepare | Check Claude's files, keep the human parity set, build the comparison folders |
+| `fetch_sources.py` | prepare | The original benchmark and both adapter folders, for the judge |
 | `options.py` | check | The settings that follow the command in the comment |
 | `job_config.py` | run | Harbor JobConfig for one side and run |
-| `stats.py` | report | Scores, kept runs, overlap, per-problem table |
+| `stats.py` | report | Scores, kept runs, overlap, per-problem table; again without the explained problems |
 | `analyze.md` | report | Instructions for Claude: verdict and cause |
 | `report.py` | report | REPORT.md and the text of the Verification cell |
 | `sheet.py` | report | Find or add the row by pull request URL and write it |

@@ -5,6 +5,12 @@ Reads compare/pairs.csv and every trial result.json under --jobs
 (<anything>/<side>-<run>/<trial>/result.json). Writes to --out:
   stats.json   per-run scores, kept runs, mean ± SEM, ranges, overlap, rule verdict
   pertask.csv  per pair: passes and failures on each side
+  pairs.csv, trials.json  a copy of the inputs, for the second mode
+
+Second mode, after Claude's judgment: --snapshot <the --out of the first run> --exclude
+work/verdict.json computes the same numbers without the problems that Claude lists in
+"explained". It reads only the snapshot, which Claude cannot change, and takes from
+Claude's file only the problem IDs that are paired.
 
 Scores are percentages: 100 * (sum of rewards over the paired tasks) / (number of pairs).
 A paired task with no trial or no reward counts as 0 and as a failed trial.
@@ -163,19 +169,62 @@ def per_task_rows(pairs, trials, runs):
     return rows
 
 
+def save_snapshot(out, pairs, trials):
+    with open(out / "pairs.csv", "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["original_id", "auto_task", "human_task"])
+        writer.writeheader()
+        writer.writerows({k: row[k] for k in ("original_id", "auto_task", "human_task")} for row in pairs)
+    table = {f"{side}/{run}": by_task for (side, run), by_task in trials.items()}
+    (out / "trials.json").write_text(json.dumps(table) + "\n")
+
+
+def load_snapshot(snapshot):
+    pairs = read_pairs(Path(snapshot) / "pairs.csv")
+    table = json.loads((Path(snapshot) / "trials.json").read_text())
+    return pairs, {tuple(key.split("/", 1)): by_task for key, by_task in table.items()}
+
+
+def explained_ids(path):
+    """The problem IDs in "explained" of Claude's verdict.json (any other content is ignored)."""
+    try:
+        raw = json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return []
+    items = raw.get("explained") if isinstance(raw, dict) else None
+    if not isinstance(items, list):
+        return []
+    return list(dict.fromkeys(str(item.get("problem")) for item in items
+                              if isinstance(item, dict) and item.get("problem") is not None))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--compare", default="compare")
     ap.add_argument("--jobs", default="jobs")
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--error-limit", type=float, default=0.10)
+    ap.add_argument("--snapshot", help="second mode: the --out folder of the first run")
+    ap.add_argument("--exclude", help="second mode: Claude's verdict.json")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     pairs_path = Path(args.compare) / "pairs.csv"
-    if not pairs_path.is_file():
+    if args.snapshot:
+        pairs, trials = load_snapshot(args.snapshot)
+        listed = explained_ids(args.exclude) if args.exclude else []
+        paired = {row["original_id"] for row in pairs}
+        excluded = [i for i in listed if i in paired]
+        pairs = [row for row in pairs if row["original_id"] not in set(excluded)]
+        if not excluded or not pairs:
+            stats = {"available": False, "reason": "no paired problem to remove" if not excluded
+                     else "every paired problem is listed as explained"}
+        else:
+            stats = compute(pairs, trials, args.runs, args.error_limit)
+        stats.update(excluded=excluded, excluded_not_paired=[i for i in listed if i not in paired])
+        rows = per_task_rows(pairs, trials, args.runs) if stats.get("available") else []
+    elif not pairs_path.is_file():
         stats = {"available": False, "reason": "no compare/pairs.csv (the prepare job did not finish)"}
         rows = []
     else:
@@ -183,6 +232,7 @@ def main():
         trials = load_trials(args.jobs) if Path(args.jobs).is_dir() else {}
         stats = compute(pairs, trials, args.runs, args.error_limit)
         rows = per_task_rows(pairs, trials, args.runs)
+        save_snapshot(out, pairs, trials)
 
     (out / "stats.json").write_text(json.dumps(stats, indent=2) + "\n")
     with open(out / "pertask.csv", "w", newline="") as f:

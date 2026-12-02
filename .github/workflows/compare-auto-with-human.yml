@@ -5,9 +5,10 @@ name: Compare auto with human
 # dataset of the same benchmark, lets Claude judge the result, and writes it to
 # the tracking sheet. Steps:
 #   check   - who asked, which adapter, which Harbor version, the settings in the comment (no keys)
-#   prepare - Claude finds the human adapter and pairs the tasks (Anthropic key only)
+#   prepare - Claude finds the human adapter and pairs the tasks; the original benchmark and both
+#             adapter folders are fetched for the judge (Anthropic key only)
 #   run     - 2 sides x 5 agent runs on Daytona (Daytona + model keys)
-#   report  - scores, Claude's verdict, REPORT.md, sheet row, PR comment
+#   report  - scores, Claude's verdict (checked against the original), REPORT.md, sheet row, PR comment
 
 on:
   issue_comment:
@@ -209,6 +210,17 @@ jobs:
         id: select
         run: python3 "$RUNNER_TEMP/tools/build_pairs.py" --work work --out compare
 
+      # The judge in the report job checks task differences against the original benchmark
+      # and the two adapters' READMEs. No code from these repositories runs here.
+      - name: Collect the sources for the judge
+        if: steps.select.outputs.status == 'ok'
+        continue-on-error: true
+        env:
+          ADAPTER: ${{ needs.check.outputs.adapter }}
+        run: |
+          python3 "$RUNNER_TEMP/tools/fetch_sources.py" --compare compare --work work --out sources \
+            --repo "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --adapter "$ADAPTER"
+
       - name: Upload the comparison folders
         if: always()
         uses: actions/upload-artifact@v4
@@ -216,6 +228,14 @@ jobs:
           name: compare
           path: compare/
           if-no-files-found: warn
+
+      - name: Upload the sources
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sources
+          path: sources/
+          if-no-files-found: ignore
 
   run:
     needs: [check, prepare]
@@ -307,6 +327,13 @@ jobs:
           pattern: job-*
           path: jobs
 
+      - name: Download the sources
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: sources
+          path: sources
+
       # The trusted numbers live outside the workspace; Claude gets a copy in work/.
       - name: Compute the scores
         run: |
@@ -340,6 +367,16 @@ jobs:
             --effort "$CLAUDE_EFFORT" --max-turns 150 --output-format json \
             < "$RUNNER_TEMP/tools/analyze.md" > work/analyze-claude.json
 
+      # Only the problem IDs come from Claude's file; the numbers come from the snapshot
+      # that stats.py wrote before Claude ran.
+      - name: Compute the scores without the explained problems
+        if: needs.prepare.outputs.status == 'ok'
+        continue-on-error: true
+        run: |
+          python3 "$RUNNER_TEMP/tools/stats.py" --snapshot "$RUNNER_TEMP/stats" --exclude work/verdict.json \
+            --runs "$RUNS_PER_SIDE" --error-limit "$ERROR_LIMIT" --out "$RUNNER_TEMP/stats-explained"
+          cp "$RUNNER_TEMP/stats-explained/stats.json" work/stats-explained.json
+
       - name: Write the report
         env:
           PREPARE_RESULT: ${{ needs.prepare.result }}
@@ -354,7 +391,9 @@ jobs:
           VERIFIER_ENV: ${{ needs.check.outputs.verifier_env }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          python3 "$RUNNER_TEMP/tools/report.py" --stats "$RUNNER_TEMP/stats/stats.json" \
+          explained=()
+          [ -f "$RUNNER_TEMP/stats-explained/stats.json" ] && explained=(--explained-stats "$RUNNER_TEMP/stats-explained/stats.json")
+          python3 "$RUNNER_TEMP/tools/report.py" --stats "$RUNNER_TEMP/stats/stats.json" "${explained[@]}" \
             --compare compare --work work --out "$RUNNER_TEMP/report"
           cp "$RUNNER_TEMP/report/REPORT.md" REPORT.md
           cat REPORT.md >> "$GITHUB_STEP_SUMMARY"

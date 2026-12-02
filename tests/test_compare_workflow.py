@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import unittest.mock
 
 import yaml
 
@@ -29,6 +30,7 @@ options = load('options')
 stats = load('stats')
 report = load('report')
 sheet = load('sheet')
+fetch_sources = load('fetch_sources')
 
 
 def step(job, name):
@@ -115,6 +117,40 @@ class WorkflowTest(unittest.TestCase):
             self.assertLess(copy, claude)
             for later in WORKFLOW['jobs'][job]['steps'][claude + 1:]:
                 self.assertNotIn('.github/compare', later.get('run', ''))
+
+    def test_judge_gets_the_sources_and_the_numbers_stay_trusted(self):
+        collect = step('prepare', 'Collect the sources for the judge')
+        self.assertIn('"$RUNNER_TEMP/tools/fetch_sources.py"', collect['run'])
+        self.assertNotIn('secrets.', yaml.dump(collect))
+        self.assertEqual(step('prepare', 'Upload the sources')['with']['name'], 'sources')
+        names = [s.get('name') for s in WORKFLOW['jobs']['report']['steps']]
+        self.assertLess(names.index('Download the sources'), names.index('Let Claude judge the result'))
+        recompute = step('report', 'Compute the scores without the explained problems')
+        self.assertGreater(names.index(recompute['name']), names.index('Let Claude judge the result'))
+        self.assertIn('--snapshot "$RUNNER_TEMP/stats"', recompute['run'])
+        self.assertIn('--explained-stats "$RUNNER_TEMP/stats-explained/stats.json"',
+                      step('report', 'Write the report')['run'])
+
+
+class FetchSourcesTest(unittest.TestCase):
+    def test_original_must_be_a_github_repository(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for url in ('https://example.com/a/b', 'https://github.com/a', 'git@github.com:a/b.git', None):
+                with self.assertRaises(ValueError):
+                    fetch_sources.fetch_original(url, Path(tmp) / 'original', {})
+
+    def test_copies_the_human_adapter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / 'work'
+            (work / 'adapters/src/b').mkdir(parents=True)
+            (work / 'adapters/src/b/README.md').write_text('# B\n')
+            (work / 'adapters.commit').write_text('abc\n')
+            info = {}
+            fetch_sources.copy_human_adapter(work, 'b', Path(tmp) / 'out/human-adapter', info)
+            self.assertEqual((Path(tmp) / 'out/human-adapter/README.md').read_text(), '# B\n')
+            self.assertEqual(info, {'human_adapter': 'b', 'adapters_commit': 'abc'})
+            with self.assertRaises(ValueError):
+                fetch_sources.copy_human_adapter(work, '../b', Path(tmp) / 'x', {})
 
 
 class BuildPairsTest(unittest.TestCase):
@@ -356,6 +392,37 @@ class StatsTest(unittest.TestCase):
         self.assertEqual(rows[0]['original_id'], '4')
         self.assertEqual(rows[0]['gap'], 2.0)
 
+    def test_recomputes_from_the_snapshot_without_explained_problems(self):
+        auto = [[1, 1, 0, 1], [1, 1, 0, 1], [1, 0, 1, 1], [1, 1, 0, 1], [1, 1, 1, 1]]
+        human = [[1, 1, 0, 0], [1, 0, 0, 0], [1, 1, 1, 0], [1, 1, 0, 0], [1, 1, 0, 0]]
+        runs = {}
+        for i in range(5):
+            runs[('auto', f'run{i + 1}')] = auto[i]
+            runs[('human', f'run{i + 1}')] = human[i]
+        with tempfile.TemporaryDirectory() as tmp:
+            pairs, trials = self.make(tmp, runs)
+            self.assertFalse(stats.compute(pairs, trials, 5, 0.10)['overlap'])
+            snap = Path(tmp) / 'snap'
+            snap.mkdir()
+            stats.save_snapshot(snap, pairs, trials)
+            verdict = Path(tmp) / 'verdict.json'
+            verdict.write_text(json.dumps({'verdict': 'match', 'explained': [
+                {'problem': '4', 'side': 'human', 'reason': 'r'}, {'problem': '9', 'side': 'auto', 'reason': 'r'},
+                'not a dict']}))
+            self.assertEqual(stats.explained_ids(verdict), ['4', '9'])
+            pairs2, trials2 = stats.load_snapshot(snap)
+            self.assertEqual(pairs2, pairs)
+            self.assertEqual(trials2, trials)
+            out = Path(tmp) / 'out'
+            argv = ['stats.py', '--snapshot', str(snap), '--exclude', str(verdict), '--runs', '5', '--out', str(out)]
+            with unittest.mock.patch('sys.argv', argv):
+                stats.main()
+            result = json.loads((out / 'stats.json').read_text())
+        self.assertEqual(result['n_pairs'], 3)
+        self.assertEqual(result['excluded'], ['4'])
+        self.assertEqual(result['excluded_not_paired'], ['9'])
+        self.assertTrue(result['overlap'])
+
 
 class ReportTest(unittest.TestCase):
     STATS = {'available': True, 'rule_verdict': 'no match', 'problems': [], 'sides': {
@@ -371,6 +438,29 @@ class ReportTest(unittest.TestCase):
         self.assertEqual((verdict, source), ('no match', 'claude'))
         match = report.claude_verdict({'verdict': 'match', 'cause': 'adapter', 'summary': ''})
         self.assertTrue(report.decide(self.META, self.STATS, match, 'success')[0].endswith('\nmatch'))
+
+    def test_causes_name_the_side(self):
+        for cause in ('auto adapter', 'human adapter', 'infra', 'unclear'):
+            self.assertEqual(report.claude_verdict({'verdict': 'no match', 'cause': cause})[1], cause)
+        self.assertEqual(report.claude_verdict({'verdict': 'no match', 'cause': 'adapter'})[1], 'unclear')
+
+    def test_match_from_explained_problems_is_checked(self):
+        claude = report.claude_verdict({'verdict': 'match', 'summary': 'human floats differ (4)', 'explained': [
+            {'problem': '4', 'side': 'human', 'reason': 'exact float compare'},
+            {'problem': '5', 'side': 'nobody', 'reason': 'dropped'}]})
+        self.assertEqual([e['problem'] for e in claude[3]], ['4'])
+        closed = {'available': True, 'overlap': True, 'problems': [], 'excluded': ['4'], 'sides': {
+            'human': {'mean': 68.0, 'sem': 1.0}, 'auto': {'mean': 68.5, 'sem': 0.5}}}
+        cell, verdict, _ = report.decide(self.META, self.STATS, claude, 'success', closed)
+        self.assertEqual(cell.splitlines()[-2:], ['without 1 explained problems: human 68.00 ± 1.00, auto 68.50 ± 0.50',
+                                                   'match: human floats differ (4)'])
+        self.assertEqual(verdict, 'match')
+        cell, verdict, _ = report.decide(self.META, self.STATS, claude, 'success', dict(closed, overlap=False))
+        self.assertEqual(verdict, 'no match')
+        self.assertIn('no match (unclear): the gap remains', cell)
+        self.assertEqual(report.decide(self.META, self.STATS, claude, 'success', None)[1], 'no match')
+        overlapping = dict(self.STATS, overlap=True)
+        self.assertEqual(report.decide(self.META, overlapping, claude, 'success', None)[1], 'match')
 
     def test_rule_is_the_fallback(self):
         self.assertIsNone(report.claude_verdict({'verdict': 'maybe'}))

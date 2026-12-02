@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Combine the numbers and Claude's verdict into REPORT.md and result.json.
 
-Inputs: --stats (trusted stats.json from stats.py), compare/meta.json (prepare job),
+Inputs: --stats (trusted stats.json from stats.py), --explained-stats (stats.py without the
+problems that Claude lists as explained), compare/meta.json (prepare job),
 work/verdict.json and work/analysis.md (Claude), and the workflow env
 (PREPARE_RESULT, PR_URL, PR_SHA, AUTHOR, ADAPTER, HARBOR_VERSION, RUN_URL, AGENT, AGENT_MODEL,
 TIMEOUT_MULTIPLIER, VERIFIER_ENV).
 result.json holds the text for the Verification cell:
   human: 66.67 ± 0.67
   auto: 66.33 ± 1.45
-  match | no match (infra|adapter|unclear): <cause> | failed: <cause>
+  without N explained problems: human 68.77 ± 0.93, auto 69.12 ± 0.70   (only then)
+  match[: <summary>] | no match (<cause>): <summary> | failed: <cause>
 If Claude's verdict is missing or invalid, the fixed rule from stats.json is used.
+A match that rests on explained problems stays a match only if the kept ranges overlap
+without them; otherwise it becomes "no match (unclear)".
 """
 import argparse
 import json
@@ -18,7 +22,8 @@ import sys
 from pathlib import Path
 
 VERDICTS = {"match", "no match", "failed"}
-CAUSES = {"infra", "adapter", "unclear"}
+CAUSES = {"infra", "auto adapter", "human adapter", "unclear"}
+SIDES = {"auto", "human"}
 
 
 def load_json(path):
@@ -34,7 +39,7 @@ def one_line(text, limit=300):
 
 
 def claude_verdict(raw):
-    """Return (verdict, cause, summary) or None when Claude's file is not usable."""
+    """Return (verdict, cause, summary, explained) or None when Claude's file is not usable."""
     if not isinstance(raw, dict) or raw.get("verdict") not in VERDICTS:
         return None
     cause = raw.get("cause")
@@ -42,12 +47,17 @@ def claude_verdict(raw):
         cause = "unclear"
     if raw["verdict"] != "no match":
         cause = None
-    return raw["verdict"], cause, one_line(raw.get("summary"))
+    explained = []
+    for item in raw.get("explained") if isinstance(raw.get("explained"), list) else []:
+        if isinstance(item, dict) and item.get("problem") is not None and item.get("side") in SIDES:
+            explained.append({"problem": one_line(item["problem"], 100), "side": item["side"],
+                              "reason": one_line(item.get("reason"), 300)})
+    return raw["verdict"], cause, one_line(raw.get("summary")), explained
 
 
 def verdict_line(verdict, cause, summary):
     if verdict == "match":
-        return "match"
+        return f"match: {summary}" if summary else "match"
     if verdict == "no match":
         return f"no match ({cause}): {summary}" if summary else f"no match ({cause})"
     return f"failed: {summary}" if summary else "failed"
@@ -62,7 +72,14 @@ def score_lines(stats):
     return lines
 
 
-def decide(meta, stats, claude, prepare_result):
+def explained_line(explained_stats):
+    s = explained_stats.get("sides") or {}
+    parts = [f"{side} {s[side]['mean']:.2f} ± {s[side]['sem']:.2f}" for side in ("human", "auto")
+             if (s.get(side) or {}).get("mean") is not None]
+    return f"without {len(explained_stats.get('excluded') or [])} explained problems: " + ", ".join(parts)
+
+
+def decide(meta, stats, claude, prepare_result, explained_stats=None):
     """Return (cell, verdict, source)."""
     status = meta.get("status")
     if status == "no_human_adapter":
@@ -74,8 +91,16 @@ def decide(meta, stats, claude, prepare_result):
         return f"failed: {one_line(stats.get('reason'))}", "failed", "stats"
     lines = score_lines(stats)
     if claude:
-        verdict, cause, summary = claude
+        verdict, cause, summary, explained = claude
         source = "claude"
+        if verdict == "match" and explained and not stats.get("overlap"):
+            closed = bool(explained_stats and explained_stats.get("available")
+                          and explained_stats.get("overlap") and not explained_stats.get("problems"))
+            if explained_stats and explained_stats.get("available"):
+                lines.append(explained_line(explained_stats))
+            if not closed:
+                verdict, cause = "no match", "unclear"
+                summary = "the gap remains without the problems that Claude explained; " + summary
     else:
         verdict, cause = stats["rule_verdict"], None
         summary = "; ".join(stats["problems"][:2]) if verdict == "failed" else ""
@@ -89,7 +114,33 @@ def fmt(value):
     return "–" if value is None else f"{value:.2f}"
 
 
-def report_md(env, meta, stats, cell, verdict, source, analysis):
+def explained_md(claude, explained_stats):
+    explained = claude[3] if claude else []
+    if not explained:
+        return []
+    out = ["## Explained problems", "",
+           "Problems where the two adapters differ and one of them keeps the original benchmark "
+           "(side `human`: the human task departs from the original; side `auto`: the auto adapter "
+           "fixes or excludes a defect of the original and its README states the fix with a source).", "",
+           "| problem | side | reason |", "|---|---|---|"]
+    out += [f"| {e['problem']} | {e['side']} | {e['reason'].replace('|', '/')} |" for e in explained]
+    if explained_stats and explained_stats.get("available"):
+        out += ["", f"Without them ({explained_stats['n_pairs']} pairs):", "",
+                "| Side | kept mean ± SEM | kept range |", "|---|---|---|"]
+        for side in ("human", "auto"):
+            s = explained_stats["sides"][side]
+            rng = f"{s['range'][0]:.2f} – {s['range'][1]:.2f}" if s["range"] else "–"
+            ms = f"{s['mean']:.2f} ± {s['sem']:.2f}" if s["mean"] is not None else "–"
+            out.append(f"| {side} | {ms} | {rng} |")
+        out += ["", f"Kept ranges overlap without them: {explained_stats['overlap']}."]
+        if explained_stats.get("excluded_not_paired"):
+            out += ["", "Listed but not paired (ignored): " + ", ".join(explained_stats["excluded_not_paired"][:20])]
+    elif explained_stats:
+        out += ["", f"Not recomputed: {explained_stats.get('reason')}"]
+    return out + [""]
+
+
+def report_md(env, meta, stats, cell, verdict, source, analysis, extra=()):
     benchmark = meta.get("benchmark") or env.get("ADAPTER", "").removesuffix("-autoadapter")
     sha = (env.get("PR_SHA") or "")[:7]
     out = [f"# Comparison: {benchmark}", "",
@@ -147,6 +198,7 @@ def report_md(env, meta, stats, cell, verdict, source, analysis):
                 f"Notes: {one_line(meta.get('notes'), 1500)}", ""]
     elif meta.get("reason"):
         out += ["## Prepare", "", one_line(meta.get("reason"), 1500), ""]
+    out += list(extra)
     if analysis:
         out += ["## Claude's analysis", "", analysis.strip(), ""]
     return "\n".join(out)
@@ -155,6 +207,7 @@ def report_md(env, meta, stats, cell, verdict, source, analysis):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--stats", required=True)
+    ap.add_argument("--explained-stats", help="stats.json of stats.py without the explained problems")
     ap.add_argument("--compare", default="compare")
     ap.add_argument("--work", default="work")
     ap.add_argument("--out", required=True)
@@ -167,11 +220,13 @@ def main():
     analysis_path = Path(args.work) / "analysis.md"
     analysis = analysis_path.read_text()[:20000] if analysis_path.is_file() else ""
 
-    cell, verdict, source = decide(meta, stats, claude, env.get("PREPARE_RESULT"))
+    explained_stats = load_json(args.explained_stats) if args.explained_stats else None
+    cell, verdict, source = decide(meta, stats, claude, env.get("PREPARE_RESULT"), explained_stats)
     benchmark = meta.get("benchmark") or env.get("ADAPTER", "").removesuffix("-autoadapter")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "REPORT.md").write_text(report_md(env, meta, stats, cell, verdict, source, analysis) + "\n")
+    extra = explained_md(claude, explained_stats)
+    (out / "REPORT.md").write_text(report_md(env, meta, stats, cell, verdict, source, analysis, extra) + "\n")
     result = {"benchmark": benchmark, "author": env.get("AUTHOR", ""), "pr_url": env.get("PR_URL", ""),
               "cell": cell, "verdict": verdict, "verdict_source": source}
     (out / "result.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
