@@ -1,0 +1,64 @@
+[
+  {
+    "adapter_name": "hle-autoadapter",
+    "agent": "claude-code@2.1.334",
+    "model": "deepseek-v4-1-flash-261017",
+    "date": "2026-12-02",
+    "adapted_benchmark_size": 2500,
+    "parity_benchmark_size": 156,
+    "number_of_runs": 5,
+    "notes": "156-task stratified parity set (--split parity, seed 20261202), 5 runs per side (runs 4 and 5 added because one side spread twice as much as the other after 3 runs). Agent Claude Code 2.1.334 on both sides, model deepseek-v4.1-flash (served deepseek-v4-1-flash-261017), agent limit 3,600 s, no internet except the model endpoint; judge gemini-2.5-pro with the original judge call on both sides (the original judge o3-mini-2025-01-31 is not served by the gateway used). Original side: fork of centerforaisafety/hle (branch harbor-parity-v2) running Claude Code in a Daytona sandbox from the same Dockerfile with Harbor's commands; scored with the original run_judge_results.py. Calibration error with bins of 10 instead of 100 on both sides (156 tasks), judgments in dataset order, numpy 1.26.4. Sanity check (10 tasks): 4/10 correct on both sides with the same verdict on every task, no time-limit hits. Time-limit hits per run original 3/9/7/6/7, Harbor 3/7/7/6/6; no reply file original 7/11/8/6/9, Harbor 5/10/9/7/7. Agent shell calls to the model endpoint: original 20 of 780 trials (7 asked other models), Harbor 24 of 780 (8). Failed judge calls (gateway rate limit) were repeated: original judge script rerun until all replies were judged; 9 Harbor trials of runs 4-5 regraded with the verifier only.",
+    "original_parity_repo": "https://github.com/MrLYG/hle/tree/harbor-parity-v2",
+    "adapter_pr": [
+      "ADAPTER_PR"
+    ],
+    "dataset_pr": [
+      "DATASET_PR"
+    ],
+    "parity_pr": [
+      "PARITY_PR"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Humanity's Last Exam",
+        "metric": "Accuracy (%)",
+        "original": "43.72 ± 0.59",
+        "harbor": "42.57 ± 0.66",
+        "original_runs": [
+          44.87,
+          42.31,
+          44.23,
+          44.87,
+          42.31
+        ],
+        "harbor_runs": [
+          42.95,
+          42.31,
+          41.67,
+          41.03,
+          44.87
+        ]
+      },
+      {
+        "benchmark_name": "Humanity's Last Exam",
+        "metric": "RMS calibration error (%, bins of 10)",
+        "original": "42.40 ± 0.51",
+        "harbor": "44.40 ± 0.75",
+        "original_runs": [
+          42.0,
+          43.0,
+          41.0,
+          42.0,
+          44.0
+        ],
+        "harbor_runs": [
+          43.0,
+          44.0,
+          47.0,
+          45.0,
+          43.0
+        ]
+      }
+    ]
+  }
+]

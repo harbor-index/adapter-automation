@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "hle-autoadapter",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 2500,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "cais/hle split test at revision 5a81a4c7271a2a2a312b9a690f0c2fde837e4c29: 2,500 questions (342 with an image). The original runner sends each question once to a model (no agent) and scores the reply with an LLM judge (o3-mini-2025-01-31). The gated HLE-Diamond and HLE-Rolling sets are separate datasets and are not part of this split."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 2500,
+        "parity_benchmark_size": 156,
+        "parity_sampling_rate": 0.0624,
+        "registry_benchmark_size": 2500,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.334+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$147",
+        "notes": "Parity on a stratified 156-task set (category x image/text-only, seed 20261202; --split parity), 5 runs per side, Claude Code 2.1.334 + deepseek-v4.1-flash on both sides, judge gemini-2.5-pro. Accuracy and calibration error (bins of 10 on both sides) match. Parity cost measured from the gateway spend."
+      }
+    ]
+  }
+]

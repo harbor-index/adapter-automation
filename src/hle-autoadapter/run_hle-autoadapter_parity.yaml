@@ -1,0 +1,23 @@
+# Parity run of HLE: the 156-task parity set with Claude Code and deepseek-v4.1-flash.
+#
+# Generate the parity set first (from the repository root):
+#   cd src/hle-autoadapter && uv run hle-autoadapter --split parity --output-dir ../../datasets/hle-autoadapter-parity
+# Run (one parity run):
+#   export ANTHROPIC_API_KEY=...  ANTHROPIC_BASE_URL=...   # Anthropic-format endpoint serving the model
+#   export OPENAI_API_KEY=...  OPENAI_BASE_URL=...  HLE_JUDGE_MODEL=gemini-2.5-pro   # judge
+#   harbor run -c src/hle-autoadapter/run_hle-autoadapter_parity.yaml
+# Score (accuracy and calibration error with the original's code):
+#   cd src/hle-autoadapter && uv run hle-autoadapter-metrics ../../jobs/<job-name> --n 156 --bin-size 10
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 98
+environment:
+  type: daytona
+  delete: true
+agents:
+  - name: claude-code
+    model_name: deepseek-v4.1-flash
+    kwargs:
+      version: "2.1.334"
+datasets:
+  - path: datasets/hle-autoadapter-parity

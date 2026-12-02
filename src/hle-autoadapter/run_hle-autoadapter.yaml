@@ -1,0 +1,27 @@
+# Reference run of the full HLE dataset (2,500 tasks) with the oracle agent.
+#
+# Generate the tasks first (from the repository root):
+#   cd src/hle-autoadapter && uv run hle-autoadapter --output-dir ../../datasets/hle-autoadapter
+# Run:
+#   harbor run -c src/hle-autoadapter/run_hle-autoadapter.yaml
+#
+# The verifier calls an LLM judge with OPENAI_API_KEY, OPENAI_BASE_URL (default
+# https://api.openai.com/v1) and HLE_JUDGE_MODEL (default o3-mini-2025-01-31,
+# the original judge) from your environment.
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 100
+environment:
+  type: daytona
+  delete: true
+agents:
+  - name: oracle
+# Agent used for the parity experiments (needs ANTHROPIC_API_KEY and
+# ANTHROPIC_BASE_URL of an Anthropic-format endpoint that serves the model):
+# agents:
+#   - name: claude-code
+#     model_name: deepseek-v4.1-flash
+#     kwargs:
+#       version: "2.1.334"
+datasets:
+  - path: datasets/hle-autoadapter
