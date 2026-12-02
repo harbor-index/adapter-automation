@@ -167,7 +167,7 @@ PYTHONPATH=src/evoeval-autoadapter/src harbor run -p datasets/evoeval-autoadapte
   -e daytona --agent-setup-timeout-multiplier 3 -n 25
 ```
 
-Links: original benchmark [evo-eval/evoeval](https://github.com/evo-eval/evoeval); fork [MrLYG/evoeval@harbor-parity-v2](https://github.com/MrLYG/evoeval/tree/harbor-parity-v2); adapter pull request: pending; dataset pull request: pending; parity results: pending.
+Links: original benchmark [evo-eval/evoeval](https://github.com/evo-eval/evoeval); fork [MrLYG/evoeval@harbor-parity-v2](https://github.com/MrLYG/evoeval/tree/harbor-parity-v2); adapter pull request [harbor-index/adapter-automation#26](https://github.com/harbor-index/adapter-automation/pull/26); dataset pull request [harbor-framework/harbor-datasets#337](https://github.com/harbor-framework/harbor-datasets/pull/337); parity results [kendx/parity-experiments#4](https://huggingface.co/datasets/kendx/parity-experiments/discussions/4) (folder `adapters/evoeval-autoadapter/`).
 
 ## Notes & Caveats
 
