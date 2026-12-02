@@ -10,13 +10,13 @@
     "notes": "156-task stratified parity set (--split parity, seed 20261202), 5 runs per side (runs 4 and 5 added because one side spread twice as much as the other after 3 runs). Agent Claude Code 2.1.334 on both sides, model deepseek-v4.1-flash (served deepseek-v4-1-flash-261017), agent limit 3,600 s, no internet except the model endpoint; judge gemini-2.5-pro with the original judge call on both sides (the original judge o3-mini-2025-01-31 is not served by the gateway used). Original side: fork of centerforaisafety/hle (branch harbor-parity-v2) running Claude Code in a Daytona sandbox from the same Dockerfile with Harbor's commands; scored with the original run_judge_results.py. Calibration error with bins of 10 instead of 100 on both sides (156 tasks), judgments in dataset order, numpy 1.26.4. Sanity check (10 tasks): 4/10 correct on both sides with the same verdict on every task, no time-limit hits. Time-limit hits per run original 3/9/7/6/7, Harbor 3/7/7/6/6; no reply file original 7/11/8/6/9, Harbor 5/10/9/7/7. Agent shell calls to the model endpoint: original 20 of 780 trials (7 asked other models), Harbor 24 of 780 (8). Failed judge calls (gateway rate limit) were repeated: original judge script rerun until all replies were judged; 9 Harbor trials of runs 4-5 regraded with the verifier only.",
     "original_parity_repo": "https://github.com/MrLYG/hle/tree/harbor-parity-v2",
     "adapter_pr": [
-      "ADAPTER_PR"
+      "https://github.com/harbor-index/adapter-automation/pull/24"
     ],
     "dataset_pr": [
-      "DATASET_PR"
+      "https://github.com/harbor-framework/harbor-datasets/pull/336"
     ],
     "parity_pr": [
-      "PARITY_PR"
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/3"
     ],
     "metrics": [
       {

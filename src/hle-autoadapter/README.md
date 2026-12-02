@@ -192,7 +192,7 @@ Rerun each command until no question is missing (a sandbox failure leaves no pre
 uv run hle-autoadapter-metrics ../../jobs/harbor-run4 ../../jobs/regrade-run4 --n 156 --bin-size 10
 ```
 
-Links: [original benchmark](https://github.com/centerforaisafety/hle) · [original-side fork, branch harbor-parity-v2](https://github.com/MrLYG/hle/tree/harbor-parity-v2) · adapter pull request: ADAPTER_PR · dataset pull request: DATASET_PR · parity results: PARITY_PR
+Links: [original benchmark](https://github.com/centerforaisafety/hle) · [original-side fork, branch harbor-parity-v2](https://github.com/MrLYG/hle/tree/harbor-parity-v2) · [adapter pull request](https://github.com/harbor-index/adapter-automation/pull/24) · [dataset pull request](https://github.com/harbor-framework/harbor-datasets/pull/336) · [parity results](https://huggingface.co/datasets/kendx/parity-experiments/discussions/3)
 
 ## Notes & Caveats
 
