@@ -1,0 +1,35 @@
+# Reference config for evoeval-autoadapter (EvoEval_difficult, 100 tasks).
+# Generate the tasks first:
+#   cd src/evoeval-autoadapter && uv run evoeval-autoadapter --output-dir ../../datasets/evoeval-autoadapter
+# Then, from the repository root:
+#   harbor run -c src/evoeval-autoadapter/run_evoeval-autoadapter.yaml
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+
+datasets:
+  - path: datasets/evoeval-autoadapter
+
+# Default: oracle (EvoEval's reference solutions).
+agents:
+  - name: oracle
+
+# Parity agent (both parity sides used this agent and model):
+# agents:
+#   - name: codex
+#     model_name: openai/deepseek-v4.1-flash
+#     kwargs:
+#       version: 0.172.0
+
+environment:
+  type: docker
+  delete: true
+  # Daytona instead of Docker. auto_snapshot builds each image once into a snapshot
+  # (see README, Troubleshooting):
+  # type: daytona
+  # kwargs:
+  #   auto_snapshot: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4

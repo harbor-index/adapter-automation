@@ -1,0 +1,100 @@
+[
+  {
+    "adapter_name": "evoeval-autoadapter",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "difficult",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_difficult, release v0.1.0 (100 items). The original gets one model reply per problem (codegen/generate.py) and scores it with tool/sanitize.py and evoeval/evaluate.py (pass@1, greedy decoding)."
+      },
+      {
+        "split": "creative",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not part of this adapter's scope."
+      },
+      {
+        "split": "subtle",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not part of this adapter's scope."
+      },
+      {
+        "split": "combine",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not part of this adapter's scope."
+      },
+      {
+        "split": "tool_use",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not part of this adapter's scope."
+      },
+      {
+        "split": "verbose",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not part of this adapter's scope."
+      },
+      {
+        "split": "concise",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not part of this adapter's scope."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "difficult",
+        "adapted_benchmark_size": 100,
+        "parity_benchmark_size": 100,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 100,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "codex@0.172.0+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$5.70",
+        "notes": "All 100 items of EvoEval_difficult. Parity on all 100 tasks, 3 runs per side, codex@0.172.0 on both sides (the original side runs it through a fork that replaces only the model call). Scoring is EvoEval's sanitize.py --eof and evaluate.py plus an isolated re-check that closes a way for answer code to change its own verdict; both parity sides use it."
+      }
+    ]
+  }
+]
