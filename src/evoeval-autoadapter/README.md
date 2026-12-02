@@ -227,7 +227,7 @@ done
 
 Links: [EvoEval](https://github.com/evo-eval/evoeval),
 [original-side fork](https://github.com/MrLYG/evoeval/tree/dbccd22fa400702c9eaf5a5618528e836b69950e),
-adapter PR, dataset PR and parity results: pending.
+[adapter PR](https://github.com/harbor-index/adapter-automation/pull/22), [dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/333), [parity results](https://huggingface.co/datasets/kendx/parity-experiments/discussions/2).
 
 ## Notes & Caveats
 
