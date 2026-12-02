@@ -1,0 +1,34 @@
+[
+  {
+    "adapter_name": "evoeval-autoadapter",
+    "agent": "codex@0.172.0",
+    "model": "deepseek-v4-1-flash-261017",
+    "date": "2026-12-02",
+    "adapted_benchmark_size": 99,
+    "parity_benchmark_size": 99,
+    "number_of_runs": 3,
+    "notes": "All 99 tasks, 3 runs per side, run at the same time on Daytona with Harbor 0.27.0. Agent: codex 0.172.0 (requested model deepseek-v4.1-flash, served as deepseek-v4-1-flash-261017), started through the agent class CodexSandboxed (src/evoeval_autoadapter/codex_sandboxed.py; the fork has the same file): Harbor's codex agent with codex's own sandbox for the agent's shell commands (--sandbox workspace-write, no network) instead of --dangerously-bypass-approvals-and-sandbox, and codex config shell_environment_policy excluding OPENAI_*/KEY/TOKEN/SECRET variables; agent setup timeout x3. Reason: the model endpoint must stay reachable, and in earlier test runs agents used the model key to call other models and web-search tools through it. Original side: fork branch harbor-parity-v2, harbor_parity/run_parity.sh (original chat prompt + answer path, same image, codex in place of the model call; answers scored with the original tool/sanitize.py --whole-file and evoeval/evaluate.py). Harbor side: harbor run -p datasets/evoeval-autoadapter -a evoeval_autoadapter.codex_sandboxed:CodexSandboxed. Sanity check (8 tasks): 6/8 on both sides. Trials that did not pass, by cause (Harbor / original): run 1: wrong answer 32/30, codex stopped by the 8192-token output limit of one model response 1/2; run 2: 30/29 and 2/2; run 3: 28/32 and 3/2 (output-limit stops left no answer except one per Harbor run 2 and 3). No agent time limit, no scoring error, no infrastructure error. No agent reached the model endpoint or any other host from its shell. Per-task: no task passed in all runs on one side and in none on the other. Wall time about 20 min per run.",
+    "original_parity_repo": "https://github.com/MrLYG/evoeval/tree/harbor-parity-v2",
+    "adapter_pr": [],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "EvoEval_difficult",
+        "metric": "pass@1 (%)",
+        "original": "67.34 ± 0.89",
+        "harbor": "67.68 ± 0.58",
+        "original_runs": [
+          67.68,
+          68.69,
+          65.66
+        ],
+        "harbor_runs": [
+          66.67,
+          67.68,
+          68.69
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,36 @@
+# Reference config for the full EvoEval_difficult dataset (99 tasks).
+# Run from the repository root:  harbor run -c src/evoeval-autoadapter/run_evoeval-autoadapter.yaml
+# Generate the tasks first:      cd src/evoeval-autoadapter && uv run evoeval-autoadapter
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 8
+  quiet: false
+environment:
+  # Each trial uses two containers: the agent's sandbox, then a separate verifier container
+  # built from the original's evaluation image (tests/Dockerfile).
+  type: daytona
+  # type: docker
+  delete: true
+datasets:
+  - path: datasets/evoeval-autoadapter
+
+# Default: oracle agent (reference solutions).
+agents:
+  - name: oracle
+
+# Parity setting (README, "Comparison with Original Benchmark"). Run with
+# PYTHONPATH=src/evoeval-autoadapter/src so that Harbor finds the agent class; the model is
+# reached through an OpenAI-compatible endpoint given by OPENAI_BASE_URL / OPENAI_API_KEY:
+# agents:
+#   - import_path: evoeval_autoadapter.codex_sandboxed:CodexSandboxed
+#     model_name: deepseek-v4.1-flash
+#     kwargs:
+#       version: 0.172.0
+#       config:
+#         shell_environment_policy:
+#           inherit: all
+#           ignore_default_excludes: false
+#           exclude: ["OPENAI_*", "*KEY*", "*TOKEN*", "*SECRET*"]

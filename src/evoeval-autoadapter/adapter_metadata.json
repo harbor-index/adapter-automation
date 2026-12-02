@@ -1,0 +1,100 @@
+[
+  {
+    "adapter_name": "evoeval-autoadapter",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "difficult",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_difficult (data release v0.1.0, 100 items). The original prompts each model once per item (greedy, pass@1) and scores the sanitized reply with evoeval/evaluate.py."
+      },
+      {
+        "split": "creative",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter (scope is EvoEval_difficult)."
+      },
+      {
+        "split": "subtle",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter (scope is EvoEval_difficult)."
+      },
+      {
+        "split": "combine",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter (scope is EvoEval_difficult)."
+      },
+      {
+        "split": "tool_use",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter (scope is EvoEval_difficult)."
+      },
+      {
+        "split": "verbose",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter (scope is EvoEval_difficult)."
+      },
+      {
+        "split": "concise",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter (scope is EvoEval_difficult)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "difficult",
+        "adapted_benchmark_size": 99,
+        "parity_benchmark_size": 99,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 99,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "codex@0.172.0+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$1.48",
+        "notes": "99 of the 100 EvoEval_difficult items: EvoEval/73 is excluded (its reference and docstring example are wrong). EvoEval/23 and EvoEval/32 have corrected references (README, Notes & Caveats). Parity on all 99 tasks, 3 runs per side; codex started with codex's own sandbox for its shell commands (CodexSandboxed). parity_costs: gateway charges of the reported parity runs (sanity check and 3 runs per side)."
+      }
+    ]
+  }
+]
