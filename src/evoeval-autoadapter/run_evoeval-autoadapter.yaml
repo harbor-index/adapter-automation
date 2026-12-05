@@ -1,0 +1,25 @@
+# Reference config for the full EvoEval Difficult dataset (98 tasks).
+# Run from the repository root: harbor run -c src/evoeval-autoadapter/run_evoeval-autoadapter.yaml
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 8
+quiet: false
+environment:
+  type: docker
+  # type: daytona
+  delete: true
+datasets:
+  - path: datasets/evoeval-autoadapter
+
+# Default: oracle agent (reference solutions)
+agents:
+  - name: oracle
+
+# Parity setting (uncomment; needs OPENAI_API_KEY and OPENAI_BASE_URL for the model):
+# agents:
+#   - name: codex
+#     model_name: deepseek-v4.1-flash
+#     kwargs:
+#       version: 0.172.0

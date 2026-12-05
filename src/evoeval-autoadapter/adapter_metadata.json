@@ -1,0 +1,100 @@
+[
+  {
+    "adapter_name": "evoeval-autoadapter",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "difficult",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_difficult (data release v0.1.0). Published pass@1 comes from one greedy chat-model call per item (codegen/generate.py), tool/sanitize.py and evoeval/evaluate.py. 2 items (EvoEval/32, /73) have wrong references (issue #2)."
+      },
+      {
+        "split": "creative",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_creative (data release v0.1.0). Published pass@1 comes from one greedy chat-model call per item (codegen/generate.py), tool/sanitize.py and evoeval/evaluate.py. Not converted by this adapter."
+      },
+      {
+        "split": "subtle",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_subtle (data release v0.1.0). Published pass@1 comes from one greedy chat-model call per item (codegen/generate.py), tool/sanitize.py and evoeval/evaluate.py. Not converted by this adapter."
+      },
+      {
+        "split": "combine",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_combine (data release v0.1.0). Published pass@1 comes from one greedy chat-model call per item (codegen/generate.py), tool/sanitize.py and evoeval/evaluate.py. Not converted by this adapter."
+      },
+      {
+        "split": "tool_use",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_tool_use (data release v0.1.0). Published pass@1 comes from one greedy chat-model call per item (codegen/generate.py), tool/sanitize.py and evoeval/evaluate.py. Not converted by this adapter."
+      },
+      {
+        "split": "verbose",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_verbose (data release v0.1.0). Published pass@1 comes from one greedy chat-model call per item (codegen/generate.py), tool/sanitize.py and evoeval/evaluate.py. Not converted by this adapter."
+      },
+      {
+        "split": "concise",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_concise (data release v0.1.0). Published pass@1 comes from one greedy chat-model call per item (codegen/generate.py), tool/sanitize.py and evoeval/evaluate.py. Not converted by this adapter."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "difficult",
+        "adapted_benchmark_size": 98,
+        "parity_benchmark_size": 98,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 98,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "codex@0.172.0+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$2",
+        "notes": "EvoEval_difficult: 100 items; EvoEval/32 and EvoEval/73 excluded (wrong references, confirmed by the authors in evo-eval/evoeval#2), EvoEval/23 reference fixed (all whitespace). Parity on all 98 tasks, 3 runs per side. Parity cost from the gateway usage counter of the parity key: 1.80 USD for the sanity check and the six runs."
+      }
+    ]
+  }
+]
