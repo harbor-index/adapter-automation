@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "hle-autoadapter",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 2500,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "cais/hle test split at revision 5a81a4c (2,158 text-only, 342 with an image). The original runner makes one chat call per question; an LLM judge (o3-mini-2025-01-31) scores the reply. Reported numbers: accuracy and RMS calibration error."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 2499,
+        "parity_benchmark_size": 249,
+        "parity_sampling_rate": 0.0996,
+        "registry_benchmark_size": 2499,
+        "added_agents": [
+          "IsolatedCodex (hle_autoadapter.isolated_codex:IsolatedCodex): Harbor's codex agent, the same Codex CLI, with its shell commands cut off from the network and the model key"
+        ],
+        "parity_matching_agents": [
+          "codex@0.155.1+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$342",
+        "notes": "2,499 of the 2,500 questions; 6725562814a5e4119e612733 is excluded (its reference answer is not a correct answer; README). Parity on a 249-task stratified sample (category x answer type x image; seed 20261202; --split parity), 3 runs per side. Judge gpt-6-luna on both sides (default of the tasks; the paper used o3-mini-2025-01-31); each judge \"yes\" is rechecked on the extracted answer on both sides. Parity agent: Harbor's codex agent through IsolatedCodex (src/hle_autoadapter/isolated_codex.py; shell commands without network or key, model requests through a local relay that sets max_output_tokens=32000), agent time limit 7,200 s, the same on both sides. Parity cost in all: about $342 = $70 for the 3 reported runs, their sanity check and the judge, and $272 for earlier parity series that were discarded or replaced (parity_experiment.json, notes)."
+      }
+    ]
+  }
+]

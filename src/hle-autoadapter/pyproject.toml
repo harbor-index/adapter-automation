@@ -1,0 +1,25 @@
+[project]
+name = "harbor-hle-autoadapter-adapter"
+version = "0.1.0"
+description = "Harbor adapter for Humanity's Last Exam (cais/hle)"
+readme = "README.md"
+authors = [
+    { name = "Yuangang Li" }
+]
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "huggingface-hub>=0.26",
+    "numpy==1.26.4",
+    "pyarrow==18.1.0",
+]
+
+[project.scripts]
+hle-autoadapter = "hle_autoadapter.main:main"
+hle-autoadapter-metrics = "hle_autoadapter.metrics:main"
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "hle_autoadapter"

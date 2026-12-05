@@ -1,0 +1,29 @@
+# The 249-task parity set, with the parity agent and model. Generate the tasks first:
+#   cd src/hle-autoadapter && uv run hle-autoadapter --split parity --output-dir ../../datasets/hle-autoadapter-parity
+# The verifier needs OPENAI_API_KEY (and optionally OPENAI_BASE_URL, HLE_JUDGE_MODEL) on the host.
+# Metrics: uv run hle-autoadapter-metrics ../../jobs/<job> --beta 10
+# Agent: Harbor's codex with the shell commands cut off from the model endpoint and key
+# (src/hle_autoadapter/isolated_codex.py). Harbor imports it from PYTHONPATH:
+#   PYTHONPATH=src/hle-autoadapter/src harbor run -c src/hle-autoadapter/run_hle-autoadapter_parity.yaml
+jobs_dir: jobs
+n_attempts: 1
+# Retry trials that broke outside the agent (sandbox start, agent install); agent outcomes
+# such as AgentTimeoutError are on Harbor's exclude list and never retried.
+retry:
+  max_retries: 3
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 45
+  quiet: true
+environment:
+  type: daytona
+  delete: true
+agents:
+  - import_path: hle_autoadapter.isolated_codex:IsolatedCodex
+    model_name: openai/deepseek-v4.1-flash
+    # model_api_key_name: HLE_PARITY_AGENT_KEY   # the parity runs gave the agent its own key
+    kwargs:
+      version: 0.155.1
+datasets:
+  - path: datasets/hle-autoadapter-parity

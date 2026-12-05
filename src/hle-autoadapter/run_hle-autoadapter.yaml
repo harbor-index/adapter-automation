@@ -1,0 +1,22 @@
+# All 2,499 HLE tasks. Generate them first:
+#   cd src/hle-autoadapter && uv run hle-autoadapter
+# The verifier needs OPENAI_API_KEY (and optionally OPENAI_BASE_URL, HLE_JUDGE_MODEL) on the host.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 8
+  quiet: false
+environment:
+  type: docker
+  # type: daytona
+  delete: true
+agents:
+  - name: oracle
+  # - name: codex
+  #   model_name: openai/deepseek-v4.1-flash
+  #   kwargs:
+  #     version: 0.155.1
+datasets:
+  - path: datasets/hle-autoadapter

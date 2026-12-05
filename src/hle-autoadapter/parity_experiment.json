@@ -1,0 +1,56 @@
+[
+  {
+    "adapter_name": "hle-autoadapter",
+    "agent": "codex@0.155.1",
+    "model": "deepseek-v4-1-flash-261017",
+    "date": "2026-12-03",
+    "adapted_benchmark_size": 2499,
+    "parity_benchmark_size": 249,
+    "number_of_runs": 3,
+    "notes": "Agent: Harbor's codex agent (Codex CLI 0.155.1) through hle_autoadapter.isolated_codex:IsolatedCodex on both sides (the same file in the original fork): the agent's shell commands run as an unprivileged user without network and without the model key; Codex's model requests go through a local relay that adds the key and sets max_output_tokens=32000 (the parity gateway otherwise caps a reply at 8,192 tokens). Agent time limit 7,200 s on both sides. Model deepseek-v4.1-flash (served as deepseek-v4-1-flash-261017) with a gateway key that serves only this model; judge gpt-6-luna on both sides with the original prompt, plus a recheck of each 'yes' on the extracted answer (both sides). Both sides ran at the same time in each run, 45 trials at a time per side. Trials that broke outside the agent (sandbox start, agent install, Daytona API) were re-run; no trial was re-run because of its answer. The relay's first connection check matched only the client's port (all of run 1, and the trials of run 2 that finished before the fix: 94 Harbor, 84 original); one agent (run 1, original side) got around it, and that trial was run again with the fixed check. Both versions forward Codex's own requests in the same way; the relay logs of all counted trials hold only Codex's own requests. After the runs the launcher's user, folder and placeholder key got neutral names (hleagent, /opt/hle-isolate before), checked on 3 tasks per side. Accuracy = correct / 249 (a task without an answer counts as wrong); calibration error = the original calib_err with bins of 10 items (both sides). Trials that did not pass, by cause (Harbor / original): run 1 wrong answer 142/141, no response file 13/2, output cap 3/2, time limit 2/3, context compaction failed 1/1, other agent error 1/0; run 2 wrong answer 150/146, no response file 4/10, output cap 4/2, time limit 2/1; run 3 wrong answer 140/143, no response file 6/6, time limit 5/4, context compaction failed 2/1, output cap 1/2; scoring 0 in all runs. Tasks passing on both sides: 75, 72, 72 of 249. Earlier series with the gateway's 8,192-token cap and a 3,600 s limit (not reported): accuracy 29.99 +/- 0.97 (original) vs 30.39 +/- 0.27 (Harbor). Earlier series not counted: a first run with the plain codex agent, stopped and discarded because agents called the model endpoint from their shell commands (about $200), and the series with the 8,192-token cap and the 3,600 s limit (about $72).",
+    "original_parity_repo": "https://github.com/MrLYG/hle/tree/25912aaa7ff39c72bc73b54b63794eca3ebc06d5",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapter-automation/pull/29"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/341"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/5"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Humanity's Last Exam",
+        "metric": "accuracy (%)",
+        "original": "37.8833 ± 1.1907",
+        "harbor": "36.2767 ± 0.9647",
+        "original_runs": [
+          40.16,
+          36.14,
+          37.35
+        ],
+        "harbor_runs": [
+          34.94,
+          35.74,
+          38.15
+        ]
+      },
+      {
+        "benchmark_name": "Humanity's Last Exam",
+        "metric": "RMS calibration error (%, bins of 10)",
+        "original": "53.0 ± 0.5774",
+        "harbor": "53.0 ± 1.1547",
+        "original_runs": [
+          52.0,
+          54.0,
+          53.0
+        ],
+        "harbor_runs": [
+          53.0,
+          55.0,
+          51.0
+        ]
+      }
+    ]
+  }
+]
