@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "tau3-bench-autoadapter",
+    "adapter_builders": [
+      "Dongzhikang (darrendong@qq.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "base",
+        "size": 375,
+        "harness": "agent",
+        "supported_agents": [
+          "llm_agent@v1.0.0"
+        ],
+        "adaptable": true,
+        "notes": "Four text half-duplex domains at Sierra v1.0.0."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "base",
+        "adapted_benchmark_size": 375,
+        "parity_benchmark_size": 100,
+        "parity_sampling_rate": 0.26666666666666666,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Preselected stratified sample of 100. Sierra LLMAgent ran the initial paired experiment. The frozen Terminus-2 measurements are the fixed subset of full rounds 3–5. Requested registry scope: 375."
+      }
+    ]
+  }
+]
