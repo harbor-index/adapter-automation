@@ -13,6 +13,8 @@ The judge is a part of the scorer. Copy its call as you copy code: model ID, sys
 - The oracle runs through the real judge. A judge is not deterministic. So for each oracle failure, read the judge's replies before you change anything. If a substitute judge fails references that the original's pass rule accepts (`references/oracle.md`), it is too weak. Take the next stronger model from the list of Round 2, record it, and run the oracle again. The reference stays as it is.
 - The README names the original's judge, the default judge of the tasks and the judge of the parity runs. It gives each model name its role (agent or judge). Reviewers have read the name of a judge as the model of the agent.
 
+When only some tasks or rubric components need the judge, test both paths with an unavailable judge in a local regression. Choose one case whose official score the original can compute without the judge and one whose score requires its verdict. Compare the reward and error status with the original scoring modes. Preserve an independently available official reward when an optional diagnostic fails. Preserve the evaluation error when a required judgment is missing.
+
 Check: put the judge call of the original and of `tests/` side by side in `DECISIONS.md`. Only the model and the changes that you recorded differ.
 
 ## The scorer reads what the agent did
