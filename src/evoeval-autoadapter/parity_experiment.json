@@ -9,9 +9,15 @@
     "number_of_runs": 5,
     "notes": "EvoEval_difficult, 98 tasks (EvoEval/32 and EvoEval/73 excluded, EvoEval/23 fixed; evo-eval/evoeval#2), all tasks used for parity, 5 runs per side (3 planned; 2 added because one side spread about twice as much after 3). Agent mini-swe-agent 2.4.6 with its 'mini' config on both sides, model requested as deepseek-v4.1-flash and served as deepseek-v4-1-flash-261017, max_tokens 32768 (the gateway's default output limit of 8,192 cut some replies), no temperature set, cost limit 0, agent time limit 900 s, no network except the model endpoint. Original side: EvoEval's own runner (codegen/generate.py) with a mini-swe-agent decoder, sanitize.py --agent-files and the unchanged evaluate.py, fork MrLYG/evoeval branch harbor-parity-v2 at commit 9fc7852; each item's agent ran in a fresh Daytona sandbox from the same image as the Harbor task. Harbor side: harbor 0.28.0, Daytona, separate verifier from EvoEval's evaluation image. pass@1 in percent over 98 tasks per run. Failures by cause over the 5 runs: wrong answers, plus at most one agent time limit per side per run (agents that queried the model from their shell). Infrastructure errors (Daytona bad gateway, sandbox start) were re-run: Harbor EvoEval/76 (run 2) and EvoEval/43 (run 3) by job resume; Harbor EvoEval/5 in runs 4 and 5 (its verifier image kept landing on a Daytona runner with a broken containerd) was scored by the same verifier on a rebuilt image; original-side shards with bad-gateway errors were resumed (only items without an answer).",
     "original_parity_repo": "https://github.com/MrLYG/evoeval/tree/harbor-parity-v2",
-    "adapter_pr": [],
-    "dataset_pr": [],
-    "parity_pr": [],
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapter-automation/pull/36"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/353"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/8"
+    ],
     "metrics": [
       {
         "benchmark_name": "EvoEval (Difficult)",

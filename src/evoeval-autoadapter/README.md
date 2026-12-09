@@ -152,7 +152,7 @@ harbor run -p datasets/evoeval-autoadapter -a mini-swe-agent -m openai/deepseek-
   --ak version=2.4.6 --ak max_tokens=32768 -e daytona -n 30
 ```
 
-Links: [original benchmark](https://github.com/evo-eval/evoeval), [original-side fork](https://github.com/MrLYG/evoeval/tree/harbor-parity-v2), adapter PR, dataset PR, parity results (added when they are opened).
+Links: [original benchmark](https://github.com/evo-eval/evoeval), [original-side fork](https://github.com/MrLYG/evoeval/tree/harbor-parity-v2), [adapter PR](https://github.com/harbor-index/adapter-automation/pull/36), [dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/353), [parity results](https://huggingface.co/datasets/kendx/parity-experiments/discussions/8).
 
 ## Notes & Caveats
 
