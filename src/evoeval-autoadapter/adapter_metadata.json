@@ -1,0 +1,100 @@
+[
+  {
+    "adapter_name": "evoeval-autoadapter",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "difficult",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_difficult, data release v0.1.0. EvoEval's runner makes one greedy model call per item (codegen/generate.py); tool/sanitize.py and evoeval/evaluate.py score the reply (pass@1)."
+      },
+      {
+        "split": "creative",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_creative, data release v0.1.0. Not converted by this adapter; the same evaluator applies."
+      },
+      {
+        "split": "subtle",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_subtle, data release v0.1.0. Not converted by this adapter; the same evaluator applies."
+      },
+      {
+        "split": "combine",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_combine, data release v0.1.0. Not converted by this adapter; the same evaluator applies."
+      },
+      {
+        "split": "tool_use",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_tool_use, data release v0.1.0. Not converted by this adapter; the same evaluator applies."
+      },
+      {
+        "split": "verbose",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_verbose, data release v0.1.0. Not converted by this adapter; the same evaluator applies."
+      },
+      {
+        "split": "concise",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_concise, data release v0.1.0. Not converted by this adapter; the same evaluator applies."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "difficult",
+        "adapted_benchmark_size": 98,
+        "parity_benchmark_size": 98,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 98,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "mini-swe-agent@2.4.6+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$8.86",
+        "notes": "98 of 100 items: EvoEval/32 and EvoEval/73 excluded (references confirmed wrong by the authors, evo-eval/evoeval#2); EvoEval/23 reference fixed (all whitespace). Parity on all 98 tasks, 5 runs per side. parity_costs: token counts of all parity runs (both sides, incl. sanity checks and one superseded run) at the gateway's prices for deepseek-v4.1-flash measured on the parity key (0.2857 / 0.0057 / 1.1429 USD per M input / cached input / output tokens) give 7.69 USD; the gateway billed 1.15 times the counted tokens for runs 2-5 (model calls agents made from their shell, re-run trials), so about 8.86 USD."
+      }
+    ]
+  }
+]
