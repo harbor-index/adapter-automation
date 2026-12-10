@@ -1,0 +1,100 @@
+[
+  {
+    "adapter_name": "evoeval-autoadapter",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "difficult",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_difficult, data release v0.1.0. The original runs one model call per item (codegen/generate.py) and scores pass@1 with evoeval.evaluate. EvoEval/73 has a wrong reference (issue #2) and is excluded; the references of EvoEval/23 and EvoEval/32 are fixed."
+      },
+      {
+        "split": "creative",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter; same evaluator as difficult."
+      },
+      {
+        "split": "subtle",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter; same evaluator as difficult."
+      },
+      {
+        "split": "combine",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter; same evaluator as difficult."
+      },
+      {
+        "split": "tool_use",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter; same evaluator as difficult."
+      },
+      {
+        "split": "verbose",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter; same evaluator (base tests)."
+      },
+      {
+        "split": "concise",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Not converted by this adapter; same evaluator (base tests)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "difficult",
+        "adapted_benchmark_size": 99,
+        "parity_benchmark_size": 99,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 99,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.340+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$2.77",
+        "notes": "Parity on all 99 tasks, 3 runs per side; cost from token counts at DeepSeek's public prices (the gateway publishes none)."
+      }
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+# Reference config for the full adapted dataset (99 tasks of EvoEval_difficult).
+# Generate the tasks first: cd src/evoeval-autoadapter && uv run evoeval-autoadapter
+# Run from the repository root: harbor run -c src/evoeval-autoadapter/run_evoeval-autoadapter.yaml
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 8
+quiet: false
+environment:
+  type: docker
+  # type: daytona
+  delete: true
+# Default: oracle (reference solutions)
+agents:
+  - name: oracle
+  # The parity agent: claude-code 2.1.340 with deepseek-v4.1-flash through an
+  # Anthropic-compatible endpoint (set ANTHROPIC_BASE_URL and the key, see README).
+  # - name: claude-code
+  #   model_name: deepseek-v4.1-flash
+  #   kwargs:
+  #     version: 2.1.340
+datasets:
+  - path: datasets/evoeval-autoadapter
