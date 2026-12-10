@@ -208,7 +208,9 @@ done   # pass@1 of a run: mean reward x 100
 
 Links: [original benchmark](https://github.com/evo-eval/evoeval) ·
 [original-side fork](https://github.com/MrLYG/evoeval/tree/harbor-parity-v2) ·
-adapter pull request (pending) · dataset pull request (pending) · parity results (pending)
+[adapter pull request](https://github.com/harbor-index/adapter-automation/pull/38) ·
+[dataset pull request](https://github.com/harbor-framework/harbor-datasets/pull/354) ·
+[parity results](https://huggingface.co/datasets/kendx/parity-experiments/discussions/9)
 
 ## Notes & Caveats
 

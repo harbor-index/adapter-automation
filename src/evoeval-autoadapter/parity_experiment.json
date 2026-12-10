@@ -9,9 +9,15 @@
     "number_of_runs": 3,
     "notes": "claude-code 2.1.340 with deepseek-v4.1-flash (served as deepseek-v4-1-flash-261017) on all 99 tasks, 3 runs per side. Original side: the original runner (codegen/generate.py, tool/sanitize.py --whole-file, evoeval.evaluate) in the fork, with Claude Code as one more decoder, confined to its run folder (Linux Landlock) with network only to the model gateway; the evaluator runs in a 1-CPU Daytona sandbox with the original's image, the hardware of the Harbor verifier. All failing trials on both sides are wrong answers (no time limit, missing answer or scoring error). One Harbor trial with a network error was run again (harbor job resume). The Harbor jobs were graded again with the final verifier (harbor job regrade); no reward changed.",
     "original_parity_repo": "https://github.com/MrLYG/evoeval/tree/harbor-parity-v2",
-    "adapter_pr": [],
-    "dataset_pr": [],
-    "parity_pr": [],
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapter-automation/pull/38"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/354"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/9"
+    ],
     "metrics": [
       {
         "benchmark_name": "EvoEval_difficult",
