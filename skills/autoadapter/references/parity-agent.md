@@ -28,7 +28,7 @@ Do it the way a person adds one more model to the original:
 6. If the original has no runner (only a scorer, or code on a data card), write a small runner from what is published. This runner writes the input file of the scorer.
 7. For 5 tasks, compare the text that the agent gets on the original side with `instruction.md`. The two texts must be equal.
 
-The fork then differs from the original by this one added model. `added_agents` is `["None"]`, because the agent is a Harbor built-in. Its shape (names in angle brackets are the original's or the agent's):
+The fork then differs from the original by one commit that adds this model. `added_agents` is `["None"]`, because the agent is a Harbor built-in. Its shape (names in angle brackets are the original's or the agent's):
 
 ```
 <new file>: class AgentModel(<the original's model or solver base class>)
