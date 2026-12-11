@@ -1,0 +1,56 @@
+[
+  {
+    "adapter_name": "hle-autoadapter",
+    "agent": "claude-code@2.1.332",
+    "model": "deepseek-v4-1-flash-261017",
+    "date": "2026-12-11",
+    "adapted_benchmark_size": 2498,
+    "parity_benchmark_size": 249,
+    "number_of_runs": 3,
+    "notes": "249-task parity subset (stratified by category x answer type x image, seed 20261211; uv run hle-autoadapter --split parity). Both sides: Claude Code 2.1.332 with deepseek-v4.1-flash (served deepseek-v4-1-flash-261017), agent time limit 7,200 s, no internet except the model endpoint; judge gpt-6-luna (served gpt-6-luna-2026-09-22), the original's judge call. Original side: fork of centerforaisafety/hle (one commit on 22ed307) that adds Claude Code to run_model_predictions.py as one more model; unchanged run_judge_results.py; one Daytona sandbox, 32 agents at a time. Harbor side: harbor 0.28.0 on Daytona, 1 CPU / 4 GB per trial. Both numbers per run are computed from each side's own records with the original calib_err (NumPy 1.26.4, data-file order) on the same computer; the calibration error uses bins of 10 (the original uses 100; 249 questions give one usable bin of 100). No usable answer per run (counted as incorrect, left out of the calibration error): original 9/4/6 (no response file 8/3/6, time limit 1/1/0); Harbor 8/3/3 (no response file 5/3/2, of which 1 agent killed by its own program's memory use; time limit 3/0/1). The 'no response' trials wrote their whole answer only as their final chat message. No scoring or infrastructure errors in the reported runs.",
+    "original_parity_repo": "https://github.com/MrLYG/hle/tree/harbor-parity-v2-run4",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapter-automation/pull/41"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/359"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/11"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Humanity's Last Exam",
+        "metric": "accuracy (%)",
+        "original": "42.7067 ± 0.7081",
+        "harbor": "43.7767 ± 0.8359",
+        "original_runs": [
+          42.97,
+          41.37,
+          43.78
+        ],
+        "harbor_runs": [
+          42.17,
+          44.98,
+          44.18
+        ]
+      },
+      {
+        "benchmark_name": "Humanity's Last Exam",
+        "metric": "RMS calibration error (%, bins of 10)",
+        "original": "42.6667 ± 0.3333",
+        "harbor": "42.0000 ± 0.5774",
+        "original_runs": [
+          43.0,
+          43.0,
+          42.0
+        ],
+        "harbor_runs": [
+          43.0,
+          41.0,
+          42.0
+        ]
+      }
+    ]
+  }
+]
