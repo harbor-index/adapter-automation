@@ -11,11 +11,23 @@ on:
         description: Full adapter-automation commit SHA matching the caller's workflow pin.
         required: true
         type: string
+      model:
+        description: >-
+          Claude model for the AI review, passed to Claude Code as --model (callers pass their
+          REVIEW_BOT_MODEL_NAME repository variable). Empty uses claude-code-action's default model.
+        required: false
+        type: string
+        default: ''
+      anthropic-base-url:
+        description: >-
+          Anthropic API base URL, e.g. an LLM gateway (callers pass their ANTHROPIC_BASE_URL repository
+          variable). Empty uses the Anthropic API.
+        required: false
+        type: string
+        default: ''
     secrets:
       ANTHROPIC_API_KEY:
         required: true
-      ANTHROPIC_BASE_URL:
-        required: false
 
 jobs:
   structural-validation:
@@ -178,8 +190,21 @@ jobs:
       issues: read
       id-token: write
     env:
-      ANTHROPIC_BASE_URL: ${{ secrets.ANTHROPIC_BASE_URL }}
+      ANTHROPIC_BASE_URL: ${{ inputs.anthropic-base-url }}
     steps:
+      - name: Validate review model
+        shell: bash
+        env:
+          REVIEW_MODEL: ${{ inputs.model }}
+        run: |
+          # The model name is spliced into Claude's command-line arguments; accept only a plain model id.
+          # (a whole-string match, so a newline cannot smuggle in another argument line)
+          if [ -n "$REVIEW_MODEL" ] && ! [[ "$REVIEW_MODEL" =~ ^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}$ ]]; then
+            echo "::error::Invalid review model name. Set REVIEW_BOT_MODEL_NAME to a model id such as claude-sonnet-5-5."
+            exit 1
+          fi
+          echo "Review model: ${REVIEW_MODEL:-claude-code-action default}"
+
       - name: Checkout pinned review implementation
         uses: actions/checkout@v6
         with:
@@ -281,6 +306,7 @@ jobs:
           # Explicit prompt + no tracking uses agent mode, preserving our pinned checkout.
           track_progress: "false"
           claude_args: |
+            ${{ inputs.model != '' && format('--model {0}', inputs.model) || '' }}
             --tools "Read,Glob,Grep,WebFetch,WebSearch"
             --allowedTools "Read,Glob,Grep,WebFetch,WebSearch"
             --strict-mcp-config --mcp-config '{"mcpServers":{}}'

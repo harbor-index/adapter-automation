@@ -271,6 +271,27 @@ class ReviewWorkflowTests(unittest.TestCase):
         self.assertNotIn('Bash', action['with']['claude_args'])
         self.assertEqual(WORKFLOW['jobs']['ai-review']['needs'], 'structural-validation')
 
+    def test_model_and_base_url_come_from_caller_inputs(self):
+        inputs = WORKFLOW['on']['workflow_call']['inputs']
+        for name in ('model', 'anthropic-base-url'):
+            self.assertEqual(inputs[name]['required'], 'false')
+            self.assertEqual(inputs[name]['default'], '')
+        job = WORKFLOW['jobs']['ai-review']
+        self.assertEqual(job['env']['ANTHROPIC_BASE_URL'], '${{ inputs.anthropic-base-url }}')
+        self.assertNotIn('ANTHROPIC_BASE_URL', WORKFLOW['on']['workflow_call']['secrets'])
+        args = step('ai-review', 'Claude Adapter Review')['with']['claude_args']
+        self.assertIn("${{ inputs.model != '' && format('--model {0}', inputs.model) || '' }}", args)
+
+    def run_model_check(self, model):
+        return subprocess.run(['bash', '-c', step('ai-review', 'Validate review model')['run']],
+                              env={**os.environ, 'REVIEW_MODEL': model}, capture_output=True, text=True)
+
+    def test_review_model_name_is_validated(self):
+        for model in ('', 'claude-sonnet-5-5', 'claude-opus-5-5', 'anthropic.claude-opus-5-5', 'us.anthropic.claude-sonnet-5-5:0'):
+            self.assertEqual(self.run_model_check(model).returncode, 0, model)
+        for model in ('claude-sonnet-5-5 --tools Bash', '--dangerously-skip-permissions', 'x;rm -rf /', 'a\nb'):
+            self.assertNotEqual(self.run_model_check(model).returncode, 0, model)
+
     def test_contract_and_implementation_checkouts_are_pinned_separately(self):
         implementation = step('ai-review', 'Checkout pinned review implementation')['with']
         contract = step('ai-review', 'Checkout trusted adapter contract')['with']
