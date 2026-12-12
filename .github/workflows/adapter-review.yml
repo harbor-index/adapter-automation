@@ -21,15 +21,13 @@ on:
       anthropic-base-url:
         description: >-
           Anthropic API base URL, e.g. an LLM gateway (callers pass their ANTHROPIC_BASE_URL repository
-          variable). Empty falls back to the ANTHROPIC_BASE_URL secret, then to the Anthropic API.
+          variable). Empty uses the Anthropic API.
         required: false
         type: string
         default: ''
     secrets:
       ANTHROPIC_API_KEY:
         required: true
-      ANTHROPIC_BASE_URL:
-        required: false
 
 jobs:
   structural-validation:
@@ -192,7 +190,7 @@ jobs:
       issues: read
       id-token: write
     env:
-      ANTHROPIC_BASE_URL: ${{ inputs.anthropic-base-url || secrets.ANTHROPIC_BASE_URL }}
+      ANTHROPIC_BASE_URL: ${{ inputs.anthropic-base-url }}
     steps:
       - name: Validate review model
         shell: bash

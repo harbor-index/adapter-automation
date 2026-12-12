@@ -277,8 +277,8 @@ class ReviewWorkflowTests(unittest.TestCase):
             self.assertEqual(inputs[name]['required'], 'false')
             self.assertEqual(inputs[name]['default'], '')
         job = WORKFLOW['jobs']['ai-review']
-        self.assertEqual(job['env']['ANTHROPIC_BASE_URL'],
-                         '${{ inputs.anthropic-base-url || secrets.ANTHROPIC_BASE_URL }}')
+        self.assertEqual(job['env']['ANTHROPIC_BASE_URL'], '${{ inputs.anthropic-base-url }}')
+        self.assertNotIn('ANTHROPIC_BASE_URL', WORKFLOW['on']['workflow_call']['secrets'])
         args = step('ai-review', 'Claude Adapter Review')['with']['claude_args']
         self.assertIn("${{ inputs.model != '' && format('--model {0}', inputs.model) || '' }}", args)
 
