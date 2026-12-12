@@ -1,0 +1,23 @@
+# Reference config for the full dataset (99 EvoEval_difficult tasks).
+#   harbor run -c src/evoeval-autoadapter/run_evoeval-autoadapter.yaml
+# Each task builds two containers from EvoEval's evaluation image: one for the agent and a
+# separate one for the verifier.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 8
+environment:
+  type: daytona
+  # type: docker
+  delete: true
+agents:
+  - name: oracle
+# Parity agent:
+#  - name: mini-swe-agent
+#    model_name: openai/deepseek-v4.1-flash
+#    kwargs:
+#      version: 2.4.6
+datasets:
+  - path: datasets/evoeval-autoadapter
