@@ -1,0 +1,20 @@
+[project]
+name = "harbor-tau3-bench-autoadapter-adapter"
+version = "0.1.0"
+description = "Generate Sierra τ³-bench text tasks for Harbor"
+readme = "README.md"
+authors = [
+    { name = "Dongzhikang", email = "darrendong@qq.com" }
+]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+tau3-bench-autoadapter = "tau3_bench_autoadapter.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tau3_bench_autoadapter"

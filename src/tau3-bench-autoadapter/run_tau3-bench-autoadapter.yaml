@@ -1,0 +1,18 @@
+jobs_dir: jobs/tau3-oracle
+n_attempts: 1
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+environment:
+  type: daytona
+  delete: true
+  force_build: false
+  kwargs:
+    auto_snapshot: true
+    labels:
+      autoadapter_owner: tau3-independent-17e07b1-dongzhikang
+      autoadapter_job: tau3-reference
+agents:
+  - name: oracle
+datasets:
+  - path: datasets/tau3-bench-autoadapter
