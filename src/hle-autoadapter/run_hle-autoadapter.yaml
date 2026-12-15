@@ -1,0 +1,24 @@
+# Reference config for the full HLE dataset (2,498 tasks). From the repository root:
+#   harbor run -c src/hle-autoadapter/run_hle-autoadapter.yaml
+# The judge (verifier) reads OPENAI_API_KEY, OPENAI_BASE_URL (default https://api.openai.com/v1)
+# and HLE_JUDGE_MODEL (default gpt-6-luna) from the environment of the harbor process.
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 8
+quiet: false
+environment:
+  type: docker
+  # type: daytona
+  delete: true
+# Default: the oracle (writes the reference answer in the response format).
+agents:
+  - name: oracle
+  # The parity agent (Claude Code reads ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL):
+  # - name: claude-code
+  #   model_name: anthropic/deepseek-v4.1-flash
+  #   kwargs:
+  #     version: 2.1.332
+datasets:
+  - path: datasets/hle-autoadapter

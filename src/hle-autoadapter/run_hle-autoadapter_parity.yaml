@@ -1,0 +1,21 @@
+# Parity subset: 249 tasks, a stratified sample (seed 20261211), generated with
+#   cd src/hle-autoadapter && uv run hle-autoadapter --split parity --output-dir ../../datasets/hle-autoadapter-parity
+# From the repository root (Claude Code reads ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL;
+# the judge reads OPENAI_API_KEY, OPENAI_BASE_URL and HLE_JUDGE_MODEL):
+#   harbor run -c src/hle-autoadapter/run_hle-autoadapter_parity.yaml
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 50
+quiet: false
+environment:
+  type: daytona
+  delete: true
+agents:
+  - name: claude-code
+    model_name: anthropic/deepseek-v4.1-flash
+    kwargs:
+      version: 2.1.332
+datasets:
+  - path: datasets/hle-autoadapter-parity

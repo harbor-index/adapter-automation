@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "hle-autoadapter",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 2500,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "cais/hle test split at revision 5a81a4c7271a2a2a312b9a690f0c2fde837e4c29 (data of the 2025-05-20 update). The original harness (hle_eval/run_model_predictions.py) makes one chat-completions call per question and grades with an o3-mini-2025-01-31 judge (hle_eval/run_judge_results.py); it reports accuracy and RMS calibration error. Two questions with a reference that is not a correct answer are excluded from the adapted dataset (2,498 tasks)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 2498,
+        "parity_benchmark_size": 249,
+        "parity_sampling_rate": 0.0997,
+        "registry_benchmark_size": 2498,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.332+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$82",
+        "notes": "2,498 of the 2,500 questions (two questions whose reference answer is not a correct answer are excluded; see the README). Parity on the 249-task stratified subset (seed 20261211), 3 runs per side; accuracy and calibration error (bins of 10) match. Judge gpt-6-luna (the original's o3-mini-2025-01-31 was not available). Parity cost: agent calls of both sides measured with the gateway's usage counter; judge calls about 0.0001 USD each."
+      }
+    ]
+  }
+]
