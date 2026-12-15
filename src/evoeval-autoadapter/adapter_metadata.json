@@ -1,0 +1,100 @@
+[
+  {
+    "adapter_name": "evoeval-autoadapter",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "difficult",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EvoEval_difficult (data release v0.1.0). EvoEval generates one greedy answer per problem with a model (codegen/generate.py) and scores it with evoeval.evaluate (pass@1). 1 problem with a wrong reference is excluded (EvoEval/73), 3 references are corrected (EvoEval/22, EvoEval/23, EvoEval/32)."
+      },
+      {
+        "split": "creative",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Convertible in the same way (same format and evaluator); not converted by this adapter."
+      },
+      {
+        "split": "subtle",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Convertible in the same way (same format and evaluator); not converted by this adapter."
+      },
+      {
+        "split": "combine",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Convertible in the same way (same format and evaluator); not converted by this adapter."
+      },
+      {
+        "split": "tool_use",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Convertible in the same way (same format and evaluator); not converted by this adapter."
+      },
+      {
+        "split": "verbose",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Convertible in the same way (same format and evaluator); not converted by this adapter. Scored on HumanEval's base tests (and EvalPlus extra tests as a second number)."
+      },
+      {
+        "split": "concise",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Convertible in the same way (same format and evaluator); not converted by this adapter. Scored on HumanEval's base tests (and EvalPlus extra tests as a second number)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "difficult",
+        "adapted_benchmark_size": 99,
+        "parity_benchmark_size": 96,
+        "parity_sampling_rate": 0.9697,
+        "registry_benchmark_size": 99,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "mini-swe-agent@2.4.6+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$7",
+        "notes": "EvoEval_difficult: 100 problems, 1 excluded (EvoEval/73: wrong reference), 3 references corrected (EvoEval/22, EvoEval/23, EvoEval/32). Parity on the 96 tasks without the corrected ones (--split parity), 5 runs per side; mini-swe-agent added to EvoEval's code generation as one more model in a fork. Parity cost from token counts at DeepSeek's public peak prices for deepseek-flash (V4.1-Flash-1017): 0.30 / 0.006 / 1.20 USD per 1M input / cached input / output tokens."
+      }
+    ]
+  }
+]

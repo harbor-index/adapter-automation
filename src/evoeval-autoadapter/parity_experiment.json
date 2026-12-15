@@ -1,0 +1,44 @@
+[
+  {
+    "adapter_name": "evoeval-autoadapter",
+    "agent": "mini-swe-agent@2.4.6",
+    "model": "deepseek-v4-1-flash-261017",
+    "date": "2026-12-10",
+    "adapted_benchmark_size": 99,
+    "parity_benchmark_size": 96,
+    "number_of_runs": 5,
+    "notes": "EvoEval_difficult. Parity set: the 99 tasks of the dataset without difficult-22, difficult-23 and difficult-32, whose references the adapter corrects (the original side keeps them as published); generate with --split parity. Model deepseek-v4.1-flash (served ID deepseek-v4-1-flash-261017) through an OpenAI-compatible gateway, same key on both sides; mini-swe-agent defaults (no step or cost limit), 1800 s per task. Original side: fork https://github.com/MrLYG/evoeval/tree/harbor-parity-v2 (EvoEval d5ca310 + one added model `mini-swe-agent` in codegen/model.py), codegen/generate.py --greedy with 16 workers on one machine from EvoEval's image evoeval/evoeval@sha256:47479ef7..., each problem as its own user in a new empty folder, then python3 -m evoeval.evaluate --parallel 1; score = EvoEval's pass@1 from eval_results.json. Harbor side: harbor 0.28.0, Daytona, run_evoeval-autoadapter_parity.yaml; score = mean reward; the recorded answers of all 5 runs re-scored with the final verifier give identical rewards (480/480). Both sides allow the agent no internet except the model gateway. Concurrency: run 1 original 16 / Harbor 32; runs 2-5 16 per run on each side, two runs at a time. Non-passing trials over 5 runs: original 157 wrong answers + 1 time limit; Harbor 164 wrong answers + 2 without an answer file (the agent exited after repeated format errors). No scoring errors. Per task over 5 runs no task passes in every run on one side and fails in every run on the other. Sanity check (8 tasks): 0.750 on both sides, identical per task.",
+    "original_parity_repo": "https://github.com/MrLYG/evoeval/tree/harbor-parity-v2",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapter-automation/pull/39"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/355"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/10"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "EvoEval_difficult",
+        "metric": "pass@1",
+        "original": "67.08 ± 1.34",
+        "harbor": "65.41 ± 0.51",
+        "original_runs": [
+          71.88,
+          64.58,
+          67.71,
+          64.58,
+          66.67
+        ],
+        "harbor_runs": [
+          63.54,
+          66.67,
+          65.62,
+          65.62,
+          65.62
+        ]
+      }
+    ]
+  }
+]

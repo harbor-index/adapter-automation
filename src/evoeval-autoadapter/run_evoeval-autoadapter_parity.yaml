@@ -1,0 +1,23 @@
+# Parity runs: the 96 tasks of `--split parity` (the dataset without difficult-22 and
+# difficult-23, whose references the adapter fixes), mini-swe-agent 2.4.6 + deepseek-v4.1-flash.
+#   OPENAI_API_KEY=... OPENAI_BASE_URL=... harbor run -c src/evoeval-autoadapter/run_evoeval-autoadapter_parity.yaml
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 32
+environment:
+  type: daytona
+  delete: true
+agents:
+  - name: mini-swe-agent
+    model_name: openai/deepseek-v4.1-flash
+    kwargs:
+      version: 2.4.6
+datasets:
+  - path: datasets/evoeval-autoadapter
+    exclude_task_names:
+      - difficult-22
+      - difficult-23
+      - difficult-32
