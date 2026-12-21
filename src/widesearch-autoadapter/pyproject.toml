@@ -1,0 +1,23 @@
+[project]
+name = "harbor-widesearch-autoadapter-adapter"
+version = "0.1.0"
+description = "Harbor adapter for WideSearch (ByteDance-Seed/WideSearch), a benchmark of broad web information seeking"
+readme = "README.md"
+authors = [
+    { name = "Yuangang Li", email = "liyuangang66@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "huggingface-hub>=0.34",
+    "pandas>=2.3",
+]
+
+[project.scripts]
+widesearch-autoadapter = "widesearch_autoadapter.main:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "widesearch_autoadapter"

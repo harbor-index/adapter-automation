@@ -1,0 +1,20 @@
+# All 200 WideSearch tasks. Default agent: oracle.
+# Needs JUDGE_API_KEY / JUDGE_BASE_URL (verifier) and, for agents that search,
+# SEARCH_SERVICE_URL / SEARCH_SERVICE_TOKEN (see README).
+#   harbor run -c src/widesearch-autoadapter/run_widesearch-autoadapter.yaml
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 16
+environment:
+  type: daytona
+  # type: docker
+  delete: true
+agents:
+  - name: oracle
+  # The original's single-agent loop (run with PYTHONPATH=src/widesearch-autoadapter/src):
+  # - import_path: widesearch_autoadapter.agent.widesearch_agent:WideSearchAgent
+  #   model_name: deepseek-v4.1-flash
+datasets:
+  - path: datasets/widesearch-autoadapter
