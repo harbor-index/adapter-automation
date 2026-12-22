@@ -1,0 +1,24 @@
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+retry:
+  max_retries: 3
+  include_exceptions: [InvalidReply, TauModelFailure, TauSessionFailure]
+override_error_policy:
+  InvalidReply: &no_grade
+    should_retry: true
+    should_grade: false
+    has_valid_reward: false
+  TauModelFailure: *no_grade
+  TauSessionFailure: *no_grade
+n_concurrent_trials: 1
+environment:
+  import_path: tau3_bench_autoadapter.environment:TauDaytona
+  delete: true
+  kwargs:
+    trial_number: 1  # Increment per solver round, keep fixed on retry.
+agents:
+  - import_path: tau3_bench_autoadapter.solver:TauAgent
+    model_name: openai/deepseek-v4.1-flash
+datasets:
+  - path: datasets/tau3-bench-autoadapter-parity

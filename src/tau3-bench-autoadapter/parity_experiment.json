@@ -1,0 +1,130 @@
+[
+  {
+    "adapter_name": "tau3-bench-autoadapter",
+    "agent": "tau3-llm-agent@1.1.0",
+    "model": "deepseek-v4-1-flash-261214",
+    "date": "2026-12-22",
+    "adapted_benchmark_size": 375,
+    "parity_benchmark_size": 116,
+    "parity_sampling_rate": 0.30933333333333335,
+    "number_of_runs": 5,
+    "notes": "Sierra v1.0.0 text, base, half duplex, BM25. No fork. Original run_single_task and run_with_retry use the released LLMAgent. Harbor 0.28.0 runs its Scenario 3 adaptation on Daytona. Both use deepseek-v4.1-flash, temperature 0, 32768 completion tokens, gpt-6.1-sol customer and required judge, 200 steps and 10 errors. Two-hour operational limit. Sample from adapter.py parity_sample, seed 42, 16 airline, 35 retail, 35 telecom and 30 banking tasks. The 116 IDs were held constant. Native trial seeds 626729, 373753, 361454, 1567, 514337. Nine-task pilot excluded. Native and Harbor each had three wrong answers and no no-answer, timeout or scoring errors in the pilot. Run one had 26 and 31 wrong answers, respectively. Interrupted attempts were archived and only unscored tasks resumed. One additional unscored original banking 001 infrastructure failure was replaced after empty customer replies. Initial three-round pooled SD ratio 4.36 triggered two additional paired runs. All five raw runs retained. Every reported run-score range overlaps. Each run is a percentage, uncertainty is sample SEM in percentage points. Per-domain pass^1 is the Sierra metric. Pooled pass^1 weights tasks equally.",
+    "original_parity_repo": "https://github.com/sierra-research/tau2-bench/tree/17e07b1da2bbc0cadfddeea36412686e0604127b",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapter-automation/pull/45"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/403"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/13"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "tau3-bench",
+        "metric": "pass^1",
+        "matching": true,
+        "original": "73.7931 ± 1.1757",
+        "original_runs": [
+          77.5862069,
+          75.0,
+          73.27586207,
+          72.4137931,
+          70.68965517
+        ],
+        "harbor": "75.0000 ± 0.9829",
+        "harbor_runs": [
+          73.27586207,
+          74.13793103,
+          73.27586207,
+          75.86206897,
+          78.44827586
+        ]
+      },
+      {
+        "benchmark_name": "tau3-bench-airline",
+        "metric": "pass^1",
+        "matching": true,
+        "original": "76.2500 ± 4.5928",
+        "original_runs": [
+          81.25,
+          87.5,
+          81.25,
+          68.75,
+          62.5
+        ],
+        "harbor": "81.2500 ± 4.4194",
+        "harbor_runs": [
+          68.75,
+          93.75,
+          75.0,
+          81.25,
+          87.5
+        ]
+      },
+      {
+        "benchmark_name": "tau3-bench-retail",
+        "metric": "pass^1",
+        "matching": true,
+        "original": "88.5714 ± 0.9035",
+        "original_runs": [
+          91.42857143,
+          88.57142857,
+          88.57142857,
+          85.71428571,
+          88.57142857
+        ],
+        "harbor": "89.7143 ± 1.4569",
+        "harbor_runs": [
+          88.57142857,
+          85.71428571,
+          88.57142857,
+          94.28571429,
+          91.42857143
+        ]
+      },
+      {
+        "benchmark_name": "tau3-bench-telecom",
+        "metric": "pass^1",
+        "matching": true,
+        "original": "94.8571 ± 1.3997",
+        "original_runs": [
+          100.0,
+          91.42857143,
+          94.28571429,
+          94.28571429,
+          94.28571429
+        ],
+        "harbor": "94.2857 ± 1.5649",
+        "harbor_runs": [
+          97.14285714,
+          94.28571429,
+          94.28571429,
+          88.57142857,
+          97.14285714
+        ]
+      },
+      {
+        "benchmark_name": "tau3-bench-banking_knowledge",
+        "metric": "pass^1",
+        "matching": true,
+        "original": "30.6667 ± 1.6330",
+        "original_runs": [
+          33.33333333,
+          33.33333333,
+          26.66666667,
+          33.33333333,
+          26.66666667
+        ],
+        "harbor": "32.0000 ± 2.0000",
+        "harbor_runs": [
+          30.0,
+          26.66666667,
+          30.0,
+          36.66666667,
+          36.66666667
+        ]
+      }
+    ]
+  }
+]

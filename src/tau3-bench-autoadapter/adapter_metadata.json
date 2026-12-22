@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "tau3-bench-autoadapter",
+    "adapter_builders": [
+      "Dongzhikang (darrendong@qq.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 375,
+        "harness": "agent",
+        "supported_agents": [
+          "llm_agent@1.0.0"
+        ],
+        "adaptable": true,
+        "notes": "English text, half-duplex, Sierra release v1.0.0 at 17e07b1da2bbc0cadfddeea36412686e0604127b. Airline 50, retail 114, telecom 114 (manual policy), banking_knowledge 97 (BM25)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 375,
+        "parity_benchmark_size": 116,
+        "parity_sampling_rate": 0.30933333333333335,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "tau3-llm-agent@1.1.0"
+        ],
+        "parity_matching_agents": [
+          "tau3-llm-agent@1.1.0+deepseek-v4-1-flash-261214"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$93.72",
+        "notes": "Five paired runs on 116 fixed IDs, all four domains matched. The cost field is a conservative public-rate estimate for accepted paired records. It uses peak DeepSeek rates and treats unknown cached usage as uncached. The gateway did not expose prices. Excludes setup, controls, review, pilot, additional terminal runs and discarded attempts. Registry publication pending."
+      }
+    ]
+  }
+]
