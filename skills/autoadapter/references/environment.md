@@ -2,6 +2,14 @@
 
 Read the section whose condition is true in the design table.
 
+## Isolate live state and grading
+
+Apply this check when an agent can run arbitrary commands and the original keeps reference data, live state or grading decisions private. Preserve any access that the original intentionally gives its solver.
+
+1. Treat the solver's entire sandbox as untrusted, even when its initial user cannot read a file. Keep private state, reference actions, oracle controls and the authoritative score outside it. Give the agent only the original public operations. Grade in a clean environment using trusted inputs and the original answer format. For a recorded interaction, bind the trusted record to its task, trial and repetition. Reject missing, stale or mismatched records. Keep an ordinary no-answer verdict distinct from a missing record.
+2. Test a generated task with the actual terminal interface. Include a normal turn, a rejected action and an injected service failure after a state change. Have a trusted supervisor stop the failed attempt before the next turn. A reconnect, a local success file or a transcript from an earlier attempt must never turn that failure into a reward. Preserve the original handling of domain errors, genuine zero scores and retry limits.
+3. Before scaling up, compare the agent-visible output and the service's independent record with the verifier input. Use a harmless private test marker to check for unexpected disclosure. An oracle pass or successful replay only checks the supplied record. If private data surfaced or a record lost its provenance, quarantine that attempt, check the rest of the batch, fix the boundary and validate it again. Record the affected IDs, evidence and disposition in `DECISIONS.md` without copying private data. Never retry a valid answer for its score.
+
 ## The original provides its environment
 
 This environment is an image, a virtual machine disk, a stack of services, code of the original that builds its images, or a start script whose processes run while the agent works.
