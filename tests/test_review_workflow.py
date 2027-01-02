@@ -281,7 +281,8 @@ class ReviewWorkflowTests(unittest.TestCase):
         job = CALLER['jobs']['review']
         self.assertEqual(job['uses'], './.github/workflows/adapter-review.yml')
         self.assertEqual(job['with']['automation-ref'], '${{ github.sha }}')
-        self.assertEqual(job['with']['pr-number'], '${{ github.event.issue.number || inputs.pr-number }}')
+        self.assertEqual(job['with']['pr-number'],
+                         '${{ github.event.issue.number || fromJSON(github.event.inputs.pr-number) }}')
         self.assertEqual(set(job['secrets']), {'ANTHROPIC_API_KEY', 'review-gateway-url'})
         for guard in ("github.ref == 'refs/heads/main'", 'github.event.issue.pull_request',
                       "github.event.issue.state == 'open'", "github.event.comment.body == '/review-adapter'",
