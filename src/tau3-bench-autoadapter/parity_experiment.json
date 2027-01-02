@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "tau3-bench-autoadapter",
+    "status": "three_round_range_criterion_met",
+    "agent": "Sierra LLMAgent@v1.0.0",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-11-27",
+    "adapted_benchmark_size": 375,
+    "parity_benchmark_size": 100,
+    "number_of_runs": 3,
+    "notes": "Historical measurement of the pre-repair adapter. The November 28 and December 1 revisions subsequently changed the ordinary solver interface and verifier. Three paired rounds on the same 100-task stratified sample use configured seeds 300, 301 and 302. Each side used Sierra LLMAgent at 17e07b1da2bbc0cadfddeea36412686e0604127b, DeepSeek V4.1 Flash for solving, and GPT-6.1 Sol for simulation and language judging. Scores use the 0–1 reward scale and uncertainty is the sample SEM across three runs. The run-score ranges overlap from 0.71 to 0.75. The separately seeded eight-task pilot is excluded. One Harbor trial had a socket permission error before its first agent action and was rerun with the same seed. Harbor uses the generated tau-chat interface. Multi-tool turns are serialized and text accompanying a tool call is retained only in the solver history.",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapter-automation/pull/32"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/346"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/7"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "τ³-bench",
+        "metric": "mean reward",
+        "original": "0.7300 ± 0.0200",
+        "harbor": "0.7233 ± 0.0176",
+        "original_runs": [
+          0.71,
+          0.71,
+          0.77
+        ],
+        "harbor_runs": [
+          0.73,
+          0.69,
+          0.75
+        ]
+      }
+    ],
+    "parity_sampling_rate": 0.26666666666666666
+  }
+]
