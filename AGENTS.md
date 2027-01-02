@@ -86,10 +86,16 @@ Package conventions (enforced by `scripts/validate_adapter.py`):
 
 Located in `.github/workflows/`:
 
-- `adapter-review.yml` — structural validation + AI review. Triggered by a `/review-adapter`
-  comment on a PR (from an owner/member/collaborator/contributor). Runs
+- `review-autoadapter.yml` — on `harbor-index/adapter-automation`, request a review of an
+  open PR by posting `/review-adapter` as a standalone comment (owner, member or
+  collaborator with write access), or run **Review AutoAdapter PR** on `main` and
+  supply the PR number. New commits do not trigger paid reviews automatically.
+- `adapter-review.yml` — reusable structural validation + AI review. Runs
   `scripts/validate_adapter.py` on the adapters touched by the PR (detected under `src/`), then an
-  AI review against the adapter spec.
+  AI review against the adapter spec. The local caller uses the repository's
+  `ANTHROPIC_API_KEY` secret and optional `ANTHROPIC_BASE_URL` secret. The
+  `ANTHROPIC_BASE_URL` variable takes precedence. Set `REVIEW_BOT_MODEL_NAME`
+  to override the local default model (`claude-opus-5-5`).
 - `update-parity-summary.yml` — on push to the default branch touching any
   `src/*/parity_experiment.json`, regenerates the repo-root `parity_summary.csv` via
   `scripts/generate_parity_summary.py` and commits it.
