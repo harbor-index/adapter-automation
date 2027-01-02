@@ -1,0 +1,23 @@
+// The source image has no bundle lock. Use i18n from the matching Logstash distribution
+// when filling the generated Gemfile for this JRuby version.
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    def gemfile = project.file("Gemfile")
+    def lock = project.file("Gemfile.lock")
+    def release = project.file("Gemfile.jruby-3.1.lock.release")
+    def template = project.file("Gemfile.template")
+    def specification = project.file("logstash-core/logstash-core.gemspec")
+    if (!gemfile.isFile() && !lock.isFile() && !release.isFile() && template.isFile() && specification.isFile()) {
+        def definition = template.getText("UTF-8")
+        def sourceRequirement = 'gem.add_runtime_dependency "i18n", "~> 1"'
+        if (specification.getText("UTF-8").contains(sourceRequirement) && !(definition =~ /(?m)^\s*gem\s+["']i18n["']/)) {
+            project.tasks.named("clean") {
+                doLast {
+                    if (!gemfile.isFile() && !lock.isFile()) {
+                        gemfile.setText(definition + '\ngem "i18n", "= 1.14.1"\n', "UTF-8")
+                    }
+                }
+            }
+        }
+    }
+}

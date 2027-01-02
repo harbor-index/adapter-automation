@@ -1,0 +1,53 @@
+[
+  {
+    "adapter_name": "multi-swe-bench-autoadapter",
+    "parity_between": "Harbor adapter x historical Harbor adapter (independent samples)",
+    "agent": "terminus-2@2.0.0",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-21",
+    "adapted_benchmark_size": 1629,
+    "parity_benchmark_size": 151,
+    "parity_sampling_rate": 0.09269490484960098,
+    "number_of_runs": 3,
+    "notes": "Historical comparison only. The current side used Harbor 0.28.0 and Daytona with 151 fixed IDs, seed 1215. The published Harbor baseline used 70 tasks, ten per language, with a different agent and model. The observed ranges overlap. No matched-agent verdict is assigned. Percentages use sample SEM in percentage points.",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapter-automation/pull/46"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/415"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/14"
+    ],
+    "historical_reference": {
+      "source": "https://github.com/harbor-framework/adapters/blob/543861e1ad298c5d94f2480e9cbad74587041864/src/multi-swe-bench/parity_experiment.json",
+      "agent": "codex@0.101.0",
+      "model": "gpt-5-mini",
+      "tasks": 70,
+      "tasks_per_language": 10,
+      "passed": [
+        31,
+        33,
+        30
+      ]
+    },
+    "metrics": [
+      {
+        "benchmark_name": "Multi-SWE-bench",
+        "metric": "Resolved rate (%)",
+        "harbor": "45.6954 ± 1.0116",
+        "harbor_runs": [
+          44.37086093,
+          47.68211921,
+          45.03311258
+        ],
+        "historical_harbor": "44.7619 ± 1.2599",
+        "historical_harbor_runs": [
+          44.28571429,
+          47.14285714,
+          42.85714286
+        ]
+      }
+    ]
+  }
+]

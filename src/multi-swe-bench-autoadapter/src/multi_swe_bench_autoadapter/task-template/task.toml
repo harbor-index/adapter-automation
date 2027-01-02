@@ -1,0 +1,32 @@
+version = "1.0"
+[task]
+name = "multi-swe-bench-autoadapter/{slug}"
+authors = [{{ name = "Daoguang Zan and the Multi-SWE-bench team", email = "zandaoguang@bytedance.com" }}]
+[metadata]
+category = "software-engineering"
+language = "{lang}"
+repository = "{org}/{repo}"
+instance_id = "{instance}"
+[agent]
+timeout_sec = 3600.0
+network_mode = "no-network"
+[environment]
+network_mode = "no-network"
+workdir = "/workspace/{workdir}"
+build_timeout_sec = 1800.0
+cpus = 4
+memory_mb = 8192
+storage_mb = 30720
+[verifier]
+environment_mode = "separate"
+timeout_sec = {verifier_timeout}.0
+[verifier.environment]
+cpus = 4
+memory_mb = 8192
+storage_mb = {verifier_disk_mb}
+build_timeout_sec = 1800.0
+[[verifier.collect]]
+command = "cd /workspace/{workdir} && git add -A && mkdir -p /submission && git diff --no-ext-diff --binary --cached {base} > /submission/answer.patch"
+timeout_sec = 180.0
+[[artifacts]]
+source = "/submission/answer.patch"

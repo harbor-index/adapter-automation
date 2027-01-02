@@ -1,0 +1,33 @@
+services:
+  terminal-tools:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-alpine3.22@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322
+        RUN apk add --no-cache tmux
+    volumes:
+      - terminal-tools:/opt/terminal-tools
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cd /opt/terminal-tools
+        cp -L /lib/ld-musl-x86_64.so.1 ld-musl.so
+        cp -L /usr/bin/tmux .
+        mkdir -p lib
+        for f in $$(ldd /usr/bin/tmux | awk '/=>/ {print $$3}'); do cp -L "$$f" lib/; done
+        cp -a /etc/terminfo .
+        printf '%s\n' '#!/bin/sh' 'export TERMINFO=/opt/terminal-tools/terminfo' 'exec /opt/terminal-tools/ld-musl.so --library-path /opt/terminal-tools/lib /opt/terminal-tools/tmux "$$@"' > launch
+        chmod 755 launch
+  main:
+    depends_on:
+      terminal-tools:
+        condition: service_completed_successfully
+    volumes:
+      - terminal-tools:/opt/terminal-tools:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        ln -sf /opt/terminal-tools/launch /usr/local/bin/tmux
+        exec sleep infinity
+volumes:
+  terminal-tools:

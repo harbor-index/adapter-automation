@@ -1,0 +1,16 @@
+n_samples: 1
+n_concurrent_trials: 1
+retry:
+  max_retries: 0
+agents:
+  - name: oracle
+environment:
+  type: daytona
+  delete: true
+  kwargs:
+    auto_snapshot: false
+    labels:
+      autoadapter_owner: Dongzhikang
+      autoadapter_job: multiswe-fresh-1215-reference-oracle
+datasets:
+  - path: datasets/multi-swe-bench-autoadapter

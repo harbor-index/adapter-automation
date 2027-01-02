@@ -1,0 +1,38 @@
+[
+  {
+    "adapter_name": "multi-swe-bench-autoadapter",
+    "adapter_builders": [
+      "Dongzhikang (darrendong@qq.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1632,
+        "harness": "agent",
+        "supported_agents": [
+          "MagentLess",
+          "MSWE-agent",
+          "MopenHands"
+        ],
+        "adaptable": true,
+        "notes": "Paper release and author verified image list."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1629,
+        "parity_benchmark_size": 151,
+        "parity_sampling_rate": 0.09269490484960098,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$99.19",
+        "notes": "Historical Harbor adapter comparison only. Three runs on 151 fixed tasks. The published comparison used 70 tasks and a different model. No matched-agent verdict. Estimated from 453 solver records at peak public rates. Actual billing unavailable. Three issue-specific reproductions were withheld."
+      }
+    ]
+  }
+]
