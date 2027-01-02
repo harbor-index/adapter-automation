@@ -19,7 +19,7 @@ Check: put the judge call of the original and of `tests/` side by side in `DECIS
 
 ## The scorer reads what the agent did
 
-A scorer can read the agent's messages, actions or trajectory, not only its last answer. Give the verifier the same record in the form that the scorer reads. This record is the trajectory that Harbor records for the agent, through `[verifier.env]`, or a log that the task's own tools write where the agent cannot change it. The original scorer then runs on it unchanged. Without the record, these checks score 0 on the Harbor side only.
+A scorer can read the agent's messages, actions or trajectory, not only its last answer. Give the verifier the same record in the form that the scorer reads. This record is the trajectory that Harbor records for the agent, through `[verifier.env]`, or a log that the task's own tools write where the agent cannot change it. The original scorer then runs on it unchanged. If a required trusted record is missing or belongs to another attempt, stop grading and report an invalid trial. If an intact record shows the agent gave no answer, apply the original no-answer rule. See [Isolate live state and grading](environment.md#isolate-live-state-and-grading).
 
 Check: on a task with such a check, the verifier log shows that it read the agent's actions.
 
