@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = yaml.load(
     (ROOT / '.github/workflows/adapter-review.yml').read_text(), Loader=yaml.BaseLoader
 )
+CALLER = yaml.load(
+    (ROOT / '.github/workflows/review-autoadapter.yml').read_text(), Loader=yaml.BaseLoader
+)
 
 
 def step(job, name):
@@ -266,10 +269,51 @@ class ReviewWorkflowTests(unittest.TestCase):
         action = step('ai-review', 'Claude Adapter Review')
         self.assertEqual(action['uses'], 'anthropics/claude-code-action@12dd8d74c712f5f3669365b2369b558c495b1104')
         self.assertEqual(action['with']['anthropic_api_key'], '${{ secrets.ANTHROPIC_API_KEY }}')
-        self.assertNotIn('github_token', action['with'])
+        self.assertEqual(action['with']['github_token'],
+                         "${{ github.repository == 'harbor-index/adapter-automation' && github.token || '' }}")
         self.assertEqual(action['with']['track_progress'], 'false')
         self.assertNotIn('Bash', action['with']['claude_args'])
         self.assertEqual(WORKFLOW['jobs']['ai-review']['needs'], 'structural-validation')
+
+    def test_local_review_uses_main_and_explicit_requests(self):
+        self.assertEqual(set(CALLER['on']), {'issue_comment', 'workflow_dispatch'})
+        self.assertEqual(CALLER['on']['issue_comment']['types'], ['created'])
+        job = CALLER['jobs']['review']
+        self.assertEqual(job['uses'], './.github/workflows/adapter-review.yml')
+        self.assertEqual(job['with']['automation-ref'], '${{ github.sha }}')
+        self.assertEqual(job['with']['pr-number'], '${{ github.event.issue.number || inputs.pr-number }}')
+        self.assertEqual(set(job['secrets']), {'ANTHROPIC_API_KEY', 'review-gateway-url'})
+        for guard in ("github.ref == 'refs/heads/main'", 'github.event.issue.pull_request',
+                      "github.event.issue.state == 'open'", "github.event.comment.body == '/review-adapter'",
+                      'github.event.comment.author_association', 'inputs.pr-number > 0'):
+            self.assertIn(guard, job['if'])
+        self.assertNotIn('CONTRIBUTOR', job['if'])
+
+    def test_local_contract_supplies_parity_guidance(self):
+        result, output = self.run_guidance('docs/parity-diagnostics.md',
+                                           (ROOT / 'docs/parity-diagnostics.md').read_text())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Diagnose parity anomalies', output)
+
+    def test_gateway_normalizes_api_version_and_rejects_newlines(self):
+        gateway = step('ai-review', 'Configure review gateway')
+        self.assertEqual(gateway['if'], "inputs.anthropic-base-url == ''")
+        output = self.root / 'env'
+        for value, valid in [('', True), ('https://example.org/v1/', True),
+                             ('https://example.org', True), ('http://example.org', False),
+                             ('https://example.org\nOTHER=bad', False)]:
+            with self.subTest(value=value):
+                output.unlink(missing_ok=True)
+                result = subprocess.run(
+                    ['bash', '-e', '-c', gateway['run']], cwd=self.root,
+                    env={**os.environ, 'GATEWAY': value, 'GITHUB_ENV': str(output)},
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode == 0, valid, result.stderr)
+                if valid and value:
+                    self.assertEqual(output.read_text(), 'ANTHROPIC_BASE_URL=https://example.org\n')
+                else:
+                    self.assertFalse(output.exists())
 
     def test_model_and_base_url_come_from_caller_inputs(self):
         inputs = WORKFLOW['on']['workflow_call']['inputs']

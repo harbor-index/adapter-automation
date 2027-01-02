@@ -21,13 +21,16 @@ on:
       anthropic-base-url:
         description: >-
           Anthropic API base URL, e.g. an LLM gateway (callers pass their ANTHROPIC_BASE_URL repository
-          variable). Empty uses the Anthropic API.
+          variable). Takes precedence over the optional review-gateway-url secret.
         required: false
         type: string
         default: ''
     secrets:
       ANTHROPIC_API_KEY:
         required: true
+      review-gateway-url:
+        description: Optional gateway for callers that store their endpoint as a secret.
+        required: false
 
 jobs:
   structural-validation:
@@ -52,7 +55,11 @@ jobs:
         run: |
           echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 
-          PR_DATA=$(gh api "repos/${{ github.repository }}/pulls/$PR_NUMBER" --jq '{sha: .head.sha, repo: .head.repo.full_name, base: .base.sha}')
+          PR_DATA=$(gh api "repos/${{ github.repository }}/pulls/$PR_NUMBER" --jq '{state, sha: .head.sha, repo: .head.repo.full_name, base: .base.sha}')
+          if ! jq -e '.state == "open" and .repo != null' <<< "$PR_DATA" > /dev/null; then
+            echo "::error::Review requires an open PR with an accessible head repository."
+            exit 1
+          fi
           HEAD_SHA=$(echo "$PR_DATA" | jq -r .sha)
           echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
           echo "repo=$(echo "$PR_DATA" | jq -r .repo)" >> "$GITHUB_OUTPUT"
@@ -205,6 +212,24 @@ jobs:
           fi
           echo "Review model: ${REVIEW_MODEL:-claude-code-action default}"
 
+      - name: Configure review gateway
+        if: inputs.anthropic-base-url == ''
+        shell: bash
+        env:
+          GATEWAY: ${{ secrets.review-gateway-url }}
+        run: |
+          if [[ -n "$GATEWAY" ]]; then
+            if [[ "$GATEWAY" != https://* || "$GATEWAY" =~ [[:space:]] ]]; then
+              echo "::error::Expected a single HTTPS gateway URL."
+              exit 1
+            fi
+            # The local gateway secret may include the API version. Claude adds it.
+            base=${GATEWAY%/}
+            base=${base%/v1}
+            echo "::add-mask::$base"
+            echo "ANTHROPIC_BASE_URL=$base" >> "$GITHUB_ENV"
+          fi
+
       - name: Checkout pinned review implementation
         uses: actions/checkout@v6
         with:
@@ -302,6 +327,8 @@ jobs:
         uses: anthropics/claude-code-action@12dd8d74c712f5f3669365b2369b558c495b1104 # v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # In this repo use the job token. External callers retain the Claude App exchange.
+          github_token: ${{ github.repository == 'harbor-index/adapter-automation' && github.token || '' }}
           trigger_phrase: "/review-adapter"
           # Explicit prompt + no tracking uses agent mode, preserving our pinned checkout.
           track_progress: "false"
