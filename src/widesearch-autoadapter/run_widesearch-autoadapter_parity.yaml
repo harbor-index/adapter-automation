@@ -1,0 +1,63 @@
+# The 44-task parity set (22 en + 22 zh; `uv run widesearch-autoadapter --split parity`)
+# with the original's single-agent loop and the parity model.
+# Needs OPENAI_API_KEY / OPENAI_BASE_URL (agent model), JUDGE_API_KEY / JUDGE_BASE_URL
+# (verifier) and SEARCH_SERVICE_URL / SEARCH_SERVICE_TOKEN (search service).
+#   PYTHONPATH=src/widesearch-autoadapter/src harbor run -c src/widesearch-autoadapter/run_widesearch-autoadapter_parity.yaml
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 32
+environment:
+  type: daytona
+  delete: true
+agents:
+  - import_path: widesearch_autoadapter.agent.widesearch_agent:WideSearchAgent
+    model_name: deepseek-v4.1-flash
+datasets:
+  - path: datasets/widesearch-autoadapter
+    task_names:
+      - ws-en-001
+      - ws-en-005
+      - ws-en-007
+      - ws-en-011
+      - ws-en-016
+      - ws-en-026
+      - ws-en-030
+      - ws-en-039
+      - ws-en-040
+      - ws-en-043
+      - ws-en-048
+      - ws-en-050
+      - ws-en-054
+      - ws-en-064
+      - ws-en-065
+      - ws-en-067
+      - ws-en-070
+      - ws-en-073
+      - ws-en-077
+      - ws-en-080
+      - ws-en-093
+      - ws-en-094
+      - ws-zh-001
+      - ws-zh-007
+      - ws-zh-008
+      - ws-zh-018
+      - ws-zh-021
+      - ws-zh-023
+      - ws-zh-029
+      - ws-zh-032
+      - ws-zh-036
+      - ws-zh-038
+      - ws-zh-041
+      - ws-zh-043
+      - ws-zh-057
+      - ws-zh-064
+      - ws-zh-066
+      - ws-zh-067
+      - ws-zh-069
+      - ws-zh-072
+      - ws-zh-082
+      - ws-zh-088
+      - ws-zh-089
+      - ws-zh-098

@@ -1,0 +1,78 @@
+[
+  {
+    "adapter_name": "widesearch-autoadapter",
+    "agent": "widesearch-agent@9825ba7",
+    "model": "deepseek-v4-1-flash-261214",
+    "date": "2026-12-21",
+    "adapted_benchmark_size": 200,
+    "parity_benchmark_size": 44,
+    "number_of_runs": 4,
+    "notes": "Parity set: 44 of the 200 tasks (22 English, 22 Chinese), a stratified sample with seed 2508 that covers every scoring path (date_near in both languages, url_match in ws_en_001); `uv run widesearch-autoadapter --split parity` generates it. Agent: the original's single-agent loop at commit 9825ba7 on both sides (system prompt, tool schemas, 50-step limit); trials record its version as widesearch@9825ba7. Original side: the original runner (scripts/run_infer_and_eval_batching.py) from the fork branch harbor-parity, in its own Daytona sandbox. Harbor side: the adapter's custom agent (widesearch_autoadapter.agent.widesearch_agent:WideSearchAgent), each tool call a command in the task sandbox. Model deepseek-v4.1-flash (served deepseek-v4-1-flash-261214) with the original's settings (max_tokens 65535, as the original's other DeepSeek entries; no temperature). Both sides used the same tool code, the same search service (gpt-5.4-mini web search through the gateway), the same judge (gpt-5.4-mini), concurrency 32, agent timeout 7200 s on the Harbor side, and ran at the same time. Two sanity checks came before run 1, then runs 1-4. Failure causes per run and side: 2 column mismatches (required_columns), the rest wrong or incomplete tables; no missing answer, no timeout, no RetryError. ws_zh_008 ended with the original's 'evaluator error' (0 on all metrics) on the original side in runs 3 and 4, when the judge's key alignment matched no row; the score would be 0 without the error too. Ranges overlap for all metrics; per-task run-to-run variance is the same on both sides within noise (paired over 44 tasks, |t| <= 1.07). Pass@4 success rate: original 15.91, Harbor 11.36. Longest Harbor trial 64.6 min.",
+    "original_parity_repo": "https://github.com/MrLYG/WideSearch/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapter-automation/pull/43"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/399"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/kendx/parity-experiments/discussions/12"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "WideSearch",
+        "metric": "Success Rate (%)",
+        "original": "7.39 ± 2.34",
+        "harbor": "5.68 ± 1.14",
+        "original_runs": [
+          2.27,
+          13.64,
+          6.82,
+          6.82
+        ],
+        "harbor_runs": [
+          9.09,
+          4.55,
+          4.55,
+          4.55
+        ]
+      },
+      {
+        "benchmark_name": "WideSearch",
+        "metric": "Row F1 (%)",
+        "original": "48.46 ± 1.75",
+        "harbor": "47.33 ± 1.37",
+        "original_runs": [
+          45.28,
+          52.92,
+          49.52,
+          46.11
+        ],
+        "harbor_runs": [
+          48.36,
+          44.95,
+          45.29,
+          50.72
+        ]
+      },
+      {
+        "benchmark_name": "WideSearch",
+        "metric": "Item F1 (%)",
+        "original": "73.79 ± 0.96",
+        "harbor": "71.97 ± 0.44",
+        "original_runs": [
+          71.8,
+          76.3,
+          74.1,
+          72.95
+        ],
+        "harbor_runs": [
+          70.91,
+          71.86,
+          72.04,
+          73.07
+        ]
+      }
+    ]
+  }
+]

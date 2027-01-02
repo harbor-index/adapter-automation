@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "widesearch-autoadapter",
+    "adapter_builders": [
+      "Yuangang Li (liyuangang66@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 200,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "200 items (100 English, 100 Chinese) in the Hugging Face dataset ByteDance-Seed/WideSearch, split full. The original evaluates its own agent loop (single-agent and multi-agent modes, scripts/run_infer_and_eval_batching.py) with tools that call ByteDance's internal search service; no external agent harness."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 200,
+        "parity_benchmark_size": 44,
+        "parity_sampling_rate": 0.22,
+        "registry_benchmark_size": 200,
+        "added_agents": [
+          "widesearch-agent"
+        ],
+        "parity_matching_agents": [
+          "widesearch-agent@9825ba7+deepseek-v4-1-flash-261214"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$342",
+        "notes": "All 200 items, nothing excluded. Parity on a stratified 44-task subset (22 English, 22 Chinese), 4 runs per side. added_agents: widesearch-agent is the original's single-agent loop as a Harbor custom agent (widesearch_autoadapter.agent.widesearch_agent:WideSearchAgent). The original's internal search and page-reading tools are replaced on both sides by a model-run web search through an OpenAI-compatible gateway (a separate search service) and a public page reader; the judge is gpt-5.4-mini instead of gpt-4.1-2025-04-14. Oracle 193/200 (one task cannot pass through a Markdown table; six fail on judge errors). parity_costs: gateway billing for the 4 parity runs on both sides (agent model, searches, judge) plus two sanity checks."
+      }
+    ]
+  }
+]
